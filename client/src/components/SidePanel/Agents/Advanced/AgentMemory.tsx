@@ -1,16 +1,20 @@
 import { Controller, useFormContext } from 'react-hook-form';
 import type { AgentForm } from '~/common';
-import { useShowMemory } from '../Tools/hooks';
+import { useMemoryAvailability } from '../Tools/hooks';
 import { useLocalize } from '~/hooks';
 import { ToggleSetting } from './ui';
 
-/** Per-agent opt in to memory. Hidden when memory is unavailable to the user. */
+/**
+ * Per-agent opt in to memory. Hidden when memory is unavailable to the user's
+ * role; greyed out, with the reason in the help popover, when the user has
+ * turned memory off in personalization.
+ */
 export default function AgentMemory() {
   const localize = useLocalize();
-  const showMemory = useShowMemory();
+  const { available, optedOut } = useMemoryAvailability();
   const { control } = useFormContext<AgentForm>();
 
-  if (!showMemory) {
+  if (!available) {
     return null;
   }
 
@@ -24,7 +28,13 @@ export default function AgentMemory() {
           label={localize('com_agents_memory_enabled')}
           checked={field.value === true}
           onCheckedChange={field.onChange}
-          info={<p>{localize('com_agents_memory_enabled_info')}</p>}
+          disabled={optedOut}
+          info={
+            <>
+              <p>{localize('com_agents_memory_enabled_info')}</p>
+              {optedOut && <p>{localize('com_agents_memory_enabled_opted_out')}</p>}
+            </>
+          }
         />
       )}
     />
