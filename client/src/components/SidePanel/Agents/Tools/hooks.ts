@@ -73,12 +73,26 @@ export function useWebSearchUserProvided(): boolean {
  * (`ToolsMarketplaceDialog`) gate the catalog item identically.
  */
 export function useShowMemory(): boolean {
+  const { available, optedOut } = useMemoryAvailability();
+  return available && !optedOut;
+}
+
+/**
+ * Splits the memory gate in two: `available` is the admin side (capability plus
+ * role permission), `optedOut` is the user's own personalization choice. The
+ * agent-level memory switch uses this to grey itself out for an opted-out user
+ * instead of disappearing.
+ */
+export function useMemoryAvailability(): { available: boolean; optedOut: boolean } {
   const { agentsConfig } = useAgentPanelContext();
   const hasMemoryAccess = useHasMemoryAccess();
   const { user } = useAuthContext();
   return useMemo(() => {
     const memoryEnabled = agentsConfig?.capabilities?.includes(AgentCapabilities.memory) ?? false;
-    return hasMemoryAccess && memoryEnabled && user?.personalization?.memories !== false;
+    return {
+      available: hasMemoryAccess && memoryEnabled,
+      optedOut: user?.personalization?.memories === false,
+    };
   }, [agentsConfig, hasMemoryAccess, user]);
 }
 

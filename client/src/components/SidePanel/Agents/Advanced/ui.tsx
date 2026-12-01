@@ -67,6 +67,7 @@ interface ToggleSettingProps {
   onCheckedChange: (value: boolean) => void;
   /** Optional explanation shown in a `?` popover next to the label. */
   info?: ReactNode;
+  disabled?: boolean;
 }
 
 /**
@@ -74,7 +75,14 @@ interface ToggleSettingProps {
  * popover, and a switch on the right. Sits below a pattern title without
  * competing with it for visual weight.
  */
-export function ToggleSetting({ id, label, checked, onCheckedChange, info }: ToggleSettingProps) {
+export function ToggleSetting({
+  id,
+  label,
+  checked,
+  onCheckedChange,
+  info,
+  disabled,
+}: ToggleSettingProps) {
   const row = (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-1.5">
@@ -83,7 +91,13 @@ export function ToggleSetting({ id, label, checked, onCheckedChange, info }: Tog
         </label>
         {info != null && <InfoTrigger />}
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} aria-label={label} />
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        aria-label={label}
+        disabled={disabled}
+      />
     </div>
   );
 
