@@ -83,6 +83,8 @@ The server is limited to the HLW account (`ACC_ACCOUNT_ID`), so a user who also 
 
 Norm: uncomment the `acc` block in `librechat.yaml` and set `ACC_MCP_URL` (the `/mcp-acc` URL), `ACC_MCP_SECRET`, `ACC_CLIENT_ID` and `ACC_CLIENT_SECRET`.
 
+Norm refuses MCP servers on private addresses (SSRF protection). When the connector server runs on a private or local address, add its host and port under `mcpSettings.allowedAddresses` in `librechat.yaml`, for example `["host.docker.internal:3979"]` for a local test. A public https address needs no entry.
+
 ## Setup in Autodesk
 
 1. Create an APS app (Traditional Web App) for Norm. Enable the Data Management API and the ACC Admin API.
