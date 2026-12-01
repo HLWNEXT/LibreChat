@@ -11,6 +11,7 @@ import {
   COMPOSITE_REGEX,
   STANDALONE_PATTERN,
   INVALID_CITATION_REGEX,
+  normalizeCitationMarkers,
 } from '~/utils/citations';
 import { markdownToHtml } from '~/utils/richtext';
 import store from '~/store';
@@ -88,7 +89,7 @@ function buildClipboardContent({
   content,
   searchResults,
 }: ClipboardSource): ClipboardContent {
-  const parts = getMessageParts({ text, content });
+  const parts = getMessageParts({ text, content }).map(normalizeCitationMarkers);
 
   if (!searchResults || Object.keys(searchResults).length === 0) {
     return parts.map((part) => ({

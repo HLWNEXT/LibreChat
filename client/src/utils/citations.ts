@@ -54,3 +54,49 @@ export const CLEANUP_REGEX =
  */
 export const INVALID_CITATION_REGEX =
   /\s*(?:\\ue202|\ue202)?turn\d+(search|news|image|video|ref|file)\d+/g;
+
+const ANCHOR_TYPE = '(?:search|news|image|video|ref|file)';
+/** The standalone marker as models write it, including with the backslash dropped ("ue202"). */
+const ANY_MARKER = '(?:\\\\ue202|\\ue202|ue202)';
+
+/** A full anchor, followed by any further anchors chained onto it. */
+const ANCHOR_RUN_REGEX = new RegExp(
+  `${ANY_MARKER}turn\\d+${ANCHOR_TYPE}\\d+(?:${ANY_MARKER}(?:turn\\d+)?${ANCHOR_TYPE}\\d+)*`,
+  'g',
+);
+const ANCHOR_REGEX = new RegExp(`${ANY_MARKER}(?:turn(\\d+))?(${ANCHOR_TYPE})(\\d+)`, 'g');
+/** A shorthand anchor with no turn and nothing to take one from. The lookbehind spares words. */
+const ORPHAN_SHORTHAND_REGEX = new RegExp(
+  `\\s*(?:\\\\ue202|\\ue202|(?<![A-Za-z\\\\])ue202)${ANCHOR_TYPE}\\d+`,
+  'g',
+);
+const BARE_GROUP_START_REGEX = /(?<![A-Za-z\\])ue200(?=(?:\\ue202|\ue202|ue202)turn\d)/g;
+const BARE_GROUP_END_REGEX = new RegExp(`(?<=turn\\d+${ANCHOR_TYPE}\\d+)ue201`, 'g');
+
+/**
+ * Repairs citation anchors a model has mangled, so the patterns above can read them. Two shapes
+ * are handled: the marker written without its backslash ("ue202turn0ref0"), and chained anchors
+ * that drop the turn ("\ue202turn3ref0\ue202ref1"), which take it from the anchor before.
+ * Unrepaired, the cleanup removes only the "turn0ref0" part and leaves "ue202" on screen.
+ * Well-formed anchors are returned unchanged.
+ */
+export function normalizeCitationMarkers(text: string): string {
+  if (!text.includes('ue20') && !/[\ue200-\ue206]/.test(text)) {
+    return text;
+  }
+  return text
+    .replace(BARE_GROUP_START_REGEX, '\\ue200')
+    .replace(BARE_GROUP_END_REGEX, '\\ue201')
+    .replace(ANCHOR_RUN_REGEX, (run) => {
+      let turn = '';
+      return run.replace(
+        ANCHOR_REGEX,
+        (anchor: string, ownTurn: string | undefined, type: string, index: string) => {
+          turn = ownTurn ?? turn;
+          const wellFormed = ownTurn != null && !anchor.startsWith('ue202');
+          return wellFormed ? anchor : `\\ue202turn${turn}${type}${index}`;
+        },
+      );
+    })
+    .replace(ORPHAN_SHORTHAND_REGEX, '');
+}

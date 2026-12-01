@@ -7,6 +7,7 @@ import {
   COMPOSITE_REGEX,
   STANDALONE_PATTERN,
   INVALID_CITATION_REGEX,
+  normalizeCitationMarkers,
 } from '~/utils/citations';
 
 /**
@@ -118,6 +119,7 @@ function processTree(tree: Node) {
 
     if (typeof textNode.value !== 'string') return;
 
+    textNode.value = normalizeCitationMarkers(textNode.value);
     const originalValue = textNode.value;
     const segments: Array<CitationNode> = [];
 
