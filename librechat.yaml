@@ -52,13 +52,13 @@ mcpServers:
       Authorization: "Bearer ${COMFYMCP_SECRET_TOKEN}"
       X-User-Email: "{{LIBRECHAT_USER_EMAIL}}"
 
-  # Autodesk Construction Cloud (Forma), read-only. Each user signs in with their own Autodesk account, so
-  # they only see projects they can open. Enable after the APS app exists and an ACC account admin has
+  # Autodesk Forma (formerly Autodesk Construction Cloud), read-only. Each user signs in with their own Autodesk account, so
+  # they only see projects they can open. Enable after the APS app exists and a Forma hub admin has
   # approved its Client ID (see docs/feature-acc-connector/design.md), then set the env vars below.
-  # acc:
+  # forma:
   #   type: streamable-http
   #   url: "${ACC_MCP_URL}"
-  #   title: "Autodesk Construction Cloud"
+  #   title: "Autodesk Forma"
   #   headers:
   #     X-MCP-Secret: "${ACC_MCP_SECRET}"
   #   requiresOAuth: true

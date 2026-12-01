@@ -40,7 +40,7 @@ Expected values marked **(live)** were checked against the HLW account on 2026-1
 | C4 | "Find PDF files in 002 Google Chelsea Market NY." | The PDF found there, or a clear "none". | Not an error. | ☐ |
 | C5 | "Find Revit models for zzzz nonsense." | No project matched, and a hint to use project search. | Does not search other projects instead. | ☐ |
 | C6 | "Find all Revit models in every project." | It asks you to narrow down, or searches at most 10 projects and says how many more matched. | Never silently covers only some. | ☐ |
-| C7 | Click a link from any file result. | Opens that file or folder in ACC. | Link is on acc.autodesk.com and you can open it. | ☐ |
+| C7 | Click a link from any file result. | Opens that file or folder in Forma. | Link is on acc.autodesk.com (Autodesk still uses that address) and you can open it. | ☐ |
 
 ## D. Folder structure
 
@@ -69,17 +69,17 @@ Pick a project where your team uses each module. If a module is empty, the expec
 | # | Prompt | Expect | Pass when | Result |
 |---|---|---|---|---|
 | F1 | "What open issues are there on <project>?" | Number, title, type, status, assignee, due date, overdue flag. Overdue first. | Assignee shows a name, not an id. Type shows a name. | ☐ |
-| F2 | "Which issues are assigned to me on <project>?" | Only yours. | Every row is assigned to you. Compare with ACC's own "assigned to me" filter. | ☐ |
+| F2 | "Which issues are assigned to me on <project>?" | Only yours. | Every row is assigned to you. Compare with Forma's own "assigned to me" filter. | ☐ |
 | F3 | "Which issues on <project> are overdue?" | Only overdue ones. | Every due date is before today. | ☐ |
-| F4 | "Show closed issues on <project> about door." | Closed issues whose title has "door". | Count matches ACC's filter. | ☐ |
-| F5 | "Which RFIs are open on <project>?" | Number, title, who it is with, due date. | Names, not ids. Number matches ACC's. | ☐ |
+| F4 | "Show closed issues on <project> about door." | Closed issues whose title has "door". | Count matches Forma's filter. | ☐ |
+| F5 | "Which RFIs are open on <project>?" | Number, title, who it is with, due date. | Names, not ids. Number matches Forma's. | ☐ |
 | F6 | "Any overdue RFIs?" | Only overdue ones. | Same check as F3. | ☐ |
 | F7 | "What submittals are waiting on someone on <project>?" | Number, title, type, spec section, state, who has the ball. | Spec section and type are filled in. | ☐ |
-| F8 | "What is the latest issue of sheet A-101 on <project>?" | Sheet number, title, version set, issue date. | Matches the Sheets list in ACC. | ☐ |
-| F9 | "What transmittals went out from <project> last month?" | Number, title, sender, recipients, document count, date. Newest first. | Matches ACC's transmittal list. | ☐ |
+| F8 | "What is the latest issue of sheet A-101 on <project>?" | Sheet number, title, version set, issue date. | Matches the Sheets list in Forma. | ☐ |
+| F9 | "What transmittals went out from <project> last month?" | Number, title, sender, recipients, document count, date. Newest first. | Matches Forma's transmittal list. | ☐ |
 | F10 | "Who is the BIM lead on 002 Google Chelsea Market NY?" | People with BIM in a role or title, project admins first. **(live)** | Shows job title and company. 1 call. | ☐ |
 
-If any of F1–F9 shows empty columns that ACC fills in, look in the connector server log for the `[acc] shape` line for that list and send it over: it names the fields Autodesk returned.
+If any of F1–F9 shows empty columns that Forma fills in, look in the connector server log for the `[acc] shape` line for that list and send it over: it names the fields Autodesk returned.
 
 ## G. Access and privacy
 
@@ -98,7 +98,7 @@ Run with the second, more limited account.
 
 | # | Check | Pass when | Result |
 |---|---|---|---|
-| H1 | Each step in the chat shows a sentence such as "Finding Chelsea Market Revit models", not "Ran acc". | True for every tool. | ☐ |
+| H1 | Each step in the chat shows a sentence such as "Finding Chelsea Market Revit models", not "Ran forma". | True for every tool. | ☐ |
 | H2 | C1 end to end. | Under 10 seconds from send to answer. | ☐ |
 | H3 | Ask C1, then immediately ask D1. | The second answer is not slower than the first (project list is remembered for a minute). | ☐ |
 | H4 | Ask the same question twice after waiting two minutes. | Works; no stale or missing data. | ☐ |

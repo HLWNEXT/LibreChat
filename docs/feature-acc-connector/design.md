@@ -1,10 +1,14 @@
-# Autodesk Construction Cloud (Forma) connector for Norm
+# Autodesk Forma connector for Norm (formerly Autodesk Construction Cloud)
 
 Status: phase 1 built and tested locally against HLW's live Autodesk account. Not deployed. Branch `feature/acc-connector` (this repo) and `feature/acc-mcp-server` in `hlw-chatbot-dev`.
 
 ## Goal
 
-Let a Norm user connect their own Autodesk account and ask Norm about their Autodesk Construction Cloud (ACC, now Forma) projects, folders and files, read only. Users only see what they can open in ACC. A separate check tells a user whether a project exists even if they cannot open it, and who to ask for access. More of the Forma API comes later.
+Let a Norm user connect their own Autodesk account and ask Norm about their Autodesk Forma (formerly Autodesk Construction Cloud, ACC) projects, folders and files, read only. Users only see what they can open in ACC. A separate check tells a user whether a project exists even if they cannot open it, and who to ask for access. More of the Forma API comes later.
+
+## Naming
+
+Autodesk renamed Autodesk Construction Cloud (ACC) to Autodesk Forma on 2026-03-24, and Autodesk Docs to Forma Data Management. The Autodesk APIs changed in name only. Norm names the connector `forma` (step labels, tool ids and the sign-in return address `/api/mcp/forma/oauth/callback`), because that name is hard to change once people have connected. The code folder `src/mcp-servers/acc`, the `ACC_*` environment variables and the `/mcp-acc` path keep the old name: they are internal, and Autodesk's own API and link addresses still use `acc` and `construction`.
 
 ## Decisions
 
@@ -15,7 +19,7 @@ Let a Norm user connect their own Autodesk account and ask Norm about their Auto
 | Per-user sign-in | Norm's built-in MCP OAuth. The yaml gives it Autodesk's fixed authorize and token URLs, so Norm shows the Connect/Disconnect control, stores and refreshes each user's token, and sends it to the server as `Authorization: Bearer`. The server stores no user tokens. |
 | Projects the user cannot open | `find_project` uses the app's own 2-legged token. Autodesk does not require the shared admin account for these reads, so no admin id, password or MFA is involved. It returns name, number, status, whether the user has access, and project admins to ask. Never files, folders or members other than admins. |
 | Autodesk app | A new APS app for Norm, separate from Cogram. |
-| Approval | An ACC account admin adds the app's Client ID under Account Admin, Settings, Custom Integrations. Only an account admin can do this, in Autodesk. Norm can only show the status (phase 2). |
+| Approval | A Forma hub admin (formerly ACC account admin) adds the app's Client ID under Hub Admin (formerly Account Admin), Settings, Custom Integrations. Only an account admin can do this, in Autodesk. Norm can only show the status (phase 2). |
 
 ## How it works
 
@@ -32,10 +36,10 @@ User asks "what projects do I have?"
   Autodesk only returns projects that user can open
 
 User asks "does project 2410 exist?"
-  find_project -> Autodesk ACC Admin API with the app token
+  find_project -> Autodesk Forma Hub Admin API (the ACC Admin API before the rename) with the app token
     all account projects (cached 5 min), match name or number
     user's own project list says youHaveAccess true or false
-    for projects without access: project admins (ACC Admin API)
+    for projects without access: project admins (Forma Hub Admin API)
     audit log line: user email + query
 ```
 
@@ -77,19 +81,19 @@ The server is limited to the HLW account (`ACC_ACCOUNT_ID`), so a user who also 
 | Variable | Meaning |
 |---|---|
 | `ACC_CLIENT_ID`, `ACC_CLIENT_SECRET` | The new Norm APS app |
-| `ACC_ACCOUNT_ID` | HLW ACC account id (hub id without the `b.` prefix) |
-| `ACC_ADMIN_USER_ID` | Optional. Autodesk user id of an ACC account admin, sent as `User-Id` when set |
+| `ACC_ACCOUNT_ID` | HLW Forma account id (hub id without the `b.` prefix) |
+| `ACC_ADMIN_USER_ID` | Optional. Autodesk user id of a Forma hub admin, sent as `User-Id` when set |
 | `ACC_MCP_SECRET` | Shared secret with Norm (falls back to `MCP_SECRET_TOKEN`) |
 
-Norm: uncomment the `acc` block in `librechat.yaml` and set `ACC_MCP_URL` (the `/mcp-acc` URL), `ACC_MCP_SECRET`, `ACC_CLIENT_ID` and `ACC_CLIENT_SECRET`.
+Norm: uncomment the `forma` block in `librechat.yaml` and set `ACC_MCP_URL` (the `/mcp-acc` URL), `ACC_MCP_SECRET`, `ACC_CLIENT_ID` and `ACC_CLIENT_SECRET`.
 
 Norm refuses MCP servers on private addresses (SSRF protection). When the connector server runs on a private or local address, add its host and port under `mcpSettings.allowedAddresses` in `librechat.yaml`, for example `["host.docker.internal:3979"]` for a local test. A public https address needs no entry.
 
 ## Setup in Autodesk
 
-1. Create an APS app (Traditional Web App) for Norm. Enable the Data Management API and the ACC Admin API.
-2. Add the callback URL `https://<norm host>/api/mcp/acc/oauth/callback`.
-3. An ACC account admin adds the app's Client ID under Account Admin, Settings, Custom Integrations.
+1. Create an APS app (Traditional Web App) for Norm. Enable the Data Management API and the Forma Hub Admin API (listed as the ACC Admin API before the rename).
+2. Add the callback URL `https://<norm host>/api/mcp/forma/oauth/callback`.
+3. A Forma hub admin (formerly ACC account admin) adds the app's Client ID under Hub Admin (formerly Account Admin), Settings, Custom Integrations.
 4. Find the account id. Once step 3 is done, `GET /project/v1/hubs` with the app token lists the HLW hub; drop the `b.` prefix.
 5. Set the variables above and deploy `hlw-chatbot-dev`; call `GET /mcp-acc/status` with the secret. `approved: true` means step 3 worked.
 
