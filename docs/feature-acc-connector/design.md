@@ -1,6 +1,6 @@
 # Autodesk Construction Cloud (Forma) connector for Norm
 
-Status: phase 1 built, not yet tested against a live Autodesk account. Branch `feature/acc-connector` (this repo) and `feature/acc-mcp-server` in `hlw-chatbot-dev`.
+Status: phase 1 built and tested locally against HLW's live Autodesk account. Not deployed. Branch `feature/acc-connector` (this repo) and `feature/acc-mcp-server` in `hlw-chatbot-dev`.
 
 ## Goal
 
@@ -13,7 +13,7 @@ Let a Norm user connect their own Autodesk account and ask Norm about their Auto
 | Tool or MCP? | An MCP server. Norm already runs HR, BIM, Deltek and RFP search this way, and growing to the full Forma API is just adding tools. |
 | Where does it live? | A new route `/mcp-acc` in `hlw-chatbot-dev`, next to the existing MCP routes. Nothing ACC-specific is added to LibreChat in phase 1, which keeps upstream merges clean. |
 | Per-user sign-in | Norm's built-in MCP OAuth. The yaml gives it Autodesk's fixed authorize and token URLs, so Norm shows the Connect/Disconnect control, stores and refreshes each user's token, and sends it to the server as `Authorization: Bearer`. The server stores no user tokens. |
-| Projects the user cannot open | `find_project` uses the app's own 2-legged token plus the shared admin account's Autodesk user id (`User-Id` header). No admin password or MFA is involved. It returns name, number, status, whether the user has access, and project admins to ask. Never files, folders or members other than admins. |
+| Projects the user cannot open | `find_project` uses the app's own 2-legged token. Autodesk does not require the shared admin account for these reads, so no admin id, password or MFA is involved. It returns name, number, status, whether the user has access, and project admins to ask. Never files, folders or members other than admins. |
 | Autodesk app | A new APS app for Norm, separate from Cogram. |
 | Approval | An ACC account admin adds the app's Client ID under Account Admin, Settings, Custom Integrations. Only an account admin can do this, in Autodesk. Norm can only show the status (phase 2). |
 
@@ -32,7 +32,7 @@ User asks "what projects do I have?"
   Autodesk only returns projects that user can open
 
 User asks "does project 2410 exist?"
-  find_project -> Autodesk ACC Admin API with the app token + User-Id: <shared admin>
+  find_project -> Autodesk ACC Admin API with the app token
     all account projects (cached 5 min), match name or number
     user's own project list says youHaveAccess true or false
     for projects without access: project admins (ACC Admin API)
@@ -44,10 +44,10 @@ User asks "does project 2410 exist?"
 | Tool | Runs as | Returns |
 |---|---|---|
 | `whoami` | user | connected Autodesk name, email, project count |
-| `list_projects` | user | project ids and names, optional name filter |
+| `list_projects` | user | project ids and names sorted by name, optional name filter, 200 per call with `offset` / `nextOffset` |
 | `list_top_folders` | user | top folders of a project |
 | `list_folder_contents` | user | folders and files (name, modified date), 50 per page |
-| `find_project` | app + admin id | exists, name, number, status, youHaveAccess, project admins, max 10 matches |
+| `find_project` | app | exists, name, number, status, youHaveAccess, project admins, max 10 matches |
 
 The server is limited to the HLW account (`ACC_ACCOUNT_ID`), so a user who also belongs to another company's Autodesk account only sees HLW projects.
 
@@ -66,7 +66,7 @@ The server is limited to the HLW account (`ACC_ACCOUNT_ID`), so a user who also 
 |---|---|
 | `ACC_CLIENT_ID`, `ACC_CLIENT_SECRET` | The new Norm APS app |
 | `ACC_ACCOUNT_ID` | HLW ACC account id (hub id without the `b.` prefix) |
-| `ACC_ADMIN_USER_ID` | Autodesk user id of the shared ACC account admin |
+| `ACC_ADMIN_USER_ID` | Optional. Autodesk user id of an ACC account admin, sent as `User-Id` when set |
 | `ACC_MCP_SECRET` | Shared secret with Norm (falls back to `MCP_SECRET_TOKEN`) |
 
 Norm: uncomment the `acc` block in `librechat.yaml` and set `ACC_MCP_URL` (the `/mcp-acc` URL), `ACC_MCP_SECRET`, `ACC_CLIENT_ID` and `ACC_CLIENT_SECRET`.
@@ -76,19 +76,30 @@ Norm: uncomment the `acc` block in `librechat.yaml` and set `ACC_MCP_URL` (the `
 1. Create an APS app (Traditional Web App) for Norm. Enable the Data Management API and the ACC Admin API.
 2. Add the callback URL `https://<norm host>/api/mcp/acc/oauth/callback`.
 3. An ACC account admin adds the app's Client ID under Account Admin, Settings, Custom Integrations.
-4. Find the account id and the shared admin's Autodesk user id (ACC Admin API: users search by email).
+4. Find the account id. Once step 3 is done, `GET /project/v1/hubs` with the app token lists the HLW hub; drop the `b.` prefix.
 5. Set the variables above and deploy `hlw-chatbot-dev`; call `GET /mcp-acc/status` with the secret. `approved: true` means step 3 worked.
 
 ## Phases
 
-1. Built: the MCP server (`src/mcp-servers/acc` in `hlw-chatbot-dev`) with 26 passing tests, and the commented yaml entry in Norm.
+1. Built: the MCP server (`src/mcp-servers/acc` in `hlw-chatbot-dev`) with passing unit and end-to-end tests, and the commented yaml entry in Norm.
 2. Admin approval screen in Norm (not built): an admin-only panel mirroring Cogram's Step 2. Shows the Client ID to copy, a link to Custom Integrations, an approved or not approved status from `GET /mcp-acc/status`, and a Re-verify button. Admin-only means role ADMIN in Norm. The approval itself still happens in Autodesk.
 3. More tools: file search, file and version details, issues, RFIs, submittals, sheets, as the Forma API is opened up.
 
-## Unverified until tried with live credentials
+## Per-user sign-in
 
-- The ACC Admin API field names the server reads: `jobNumber` for the project number, and `accessLevels.projectAdmin` or the `projectAdministration` product for project admins.
-- Whether Autodesk's authorize endpoint is happy with Norm's PKCE request for a confidential app.
-- Whether Norm sends the static `X-MCP-Secret` header together with the OAuth `Authorization` header on every request. The server test proves the server side; this needs one real run.
-- Whether the shared admin id works as `User-Id` for the 2-legged admin calls in the HLW account.
+Each user connects their own Autodesk account from Norm's MCP servers panel. Norm stores that user's tokens and refreshes them. The admin approval in Autodesk is done once for the whole organization. No tools are available to a user, including `find_project`, until they have connected.
+
+## Verified against the live HLW account
+
+- The app token is issued and the app is approved; the account lists 1,126 projects (active and archived).
+- The project number is `jobNumber`; project admins are identified by `accessLevels.projectAdmin`.
+- The account-wide reads work without a `User-Id` header.
+- The project users call returns 200 per page, so the admin lookup filters with `filter[accessLevels]=projectAdmin` and reads every page.
+- Sign-in from a local Norm works, with the shared secret header and the user's bearer token both reaching the server.
+
+## Still unverified
+
+- Token refresh after the access token expires, and reconnection after a long idle period.
+- A second user with different Autodesk permissions.
 - Autodesk's rate limits under many users.
+- Archived projects are returned by `find_project` with their status; whether to hide them is undecided.
