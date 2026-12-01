@@ -51,6 +51,13 @@ User asks "does project 2410 exist?"
 | `list_folder_contents` | user | folders and files (name, modified date), 50 per page; for Revit models also version, Revit release year and whether it is cloud-workshared |
 | `check_my_access` | app, limited to the signed-in user, project by id or name words | the user's own membership, roles, company, admin levels and product access; with a folder id, their view, download, edit and manage rights |
 | `find_project` | app | exists, name, number, status, youHaveAccess, project admins, max 10 matches |
+| `check_models` | user | per project: Revit model count, Revit releases (mixed or not), models that are not cloud-workshared (uploaded or detached copies), models not saved in N days, most recently saved |
+| `recent_changes` | user | files saved in the last N days across every folder, newest first, with who saved them and a link to open each |
+| `file_history` | user | saved versions of one file: version, when, who, size, Revit release |
+| `list_issues`, `list_rfis`, `list_submittals` | user | one project's issues, RFIs or submittals, with names for people, due dates and overdue flags; issues can be limited to those assigned to the user |
+| `list_sheets` | user | sheets with number, title, version set and issue date, plus the latest version sets |
+| `list_transmittals` | user | transmittals newest first: who sent them, to whom, how many documents |
+| `list_project_team` | app, limited to projects the user can open | people on a project with company, job title, roles and whether they are a project admin |
 
 The server is limited to the HLW account (`ACC_ACCOUNT_ID`), so a user who also belongs to another company's Autodesk account only sees HLW projects.
 
