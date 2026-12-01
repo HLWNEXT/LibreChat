@@ -67,7 +67,7 @@ mcpServers:
   #     token_url: "https://developer.api.autodesk.com/authentication/v2/token"
   #     client_id: "${ACC_CLIENT_ID}"
   #     client_secret: "${ACC_CLIENT_SECRET}"
-  #     scope: "data:read user-profile:read"
+  #     scope: "data:read data:search user-profile:read"
 
 interface:
   customWelcome: "Hey {{user.name}}, Norm here. What are we solving today?"
