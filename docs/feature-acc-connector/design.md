@@ -45,8 +45,9 @@ User asks "does project 2410 exist?"
 |---|---|---|
 | `whoami` | user | connected Autodesk name, email, project count |
 | `list_projects` | user | project ids and names sorted by name, optional name filter, 200 per call with `offset` / `nextOffset` |
-| `list_top_folders` | user | top folders of a project |
-| `list_folder_contents` | user | folders and files (name, modified date), 50 per page |
+| `list_top_folders` | user | top folders of a project, without Autodesk's hidden system folders |
+| `list_folder_contents` | user | folders and files (name, modified date), 50 per page; for Revit models also version, Revit release year and whether it is cloud-workshared |
+| `check_my_access` | app, limited to the signed-in user | the user's own membership, roles, company, admin levels and product access; with a folder id, their view, download, edit and manage rights |
 | `find_project` | app | exists, name, number, status, youHaveAccess, project admins, max 10 matches |
 
 The server is limited to the HLW account (`ACC_ACCOUNT_ID`), so a user who also belongs to another company's Autodesk account only sees HLW projects.
@@ -56,7 +57,9 @@ The server is limited to the HLW account (`ACC_ACCOUNT_ID`), so a user who also 
 - The Norm server must send `X-MCP-Secret`; without it every route returns 401. The route is not mounted at all unless every setting is present.
 - The user's Autodesk token is used only for that request and is never logged. Autodesk error bodies are never passed to the model or the user; failures map to stable codes with fixed messages.
 - Read-only scopes: `data:read user-profile:read` for users; `account:read data:read` for the app.
-- `find_project` reveals project names, numbers, status and admin contacts to any connected user. Everything else needs the user's own access.
+- `find_project` reveals project names, numbers, status and admin contacts to any connected user.
+- `check_my_access` reads with the app token, because a regular user cannot read membership or folder permissions. It takes no person as input: the identity comes from Autodesk's userinfo for the caller's own token, the match on the project user list must be exact, and only that person's grants are returned.
+- Everything else needs the user's own access.
 
 ## Configuration
 
@@ -96,6 +99,8 @@ Each user connects their own Autodesk account from Norm's MCP servers panel. Nor
 - The account-wide reads work without a `User-Id` header.
 - The project users call returns 200 per page, so the admin lookup filters with `filter[accessLevels]=projectAdmin` and reads every page.
 - Sign-in from a local Norm works, with the shared secret header and the user's bearer token both reaching the server.
+
+- On a live project, the membership and folder permission reads work with the app token, and the latest version of a Revit cloud model reports its Revit release.
 
 ## Still unverified
 
