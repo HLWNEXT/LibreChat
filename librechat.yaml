@@ -36,8 +36,33 @@ mcpServers:
   elastic-agent-builder:
     type: streamable-http
     url: "${KIBANA_URL}api/agent_builder/mcp"
+    title: "Elastic MCP"
     headers:
       Authorization: "ApiKey ${ELASTIC_AGENT_BUILDER_API_KEY}"
+
+  # BIMBeats: the guidebook for our BIMBeats telemetry. It holds no data itself; the model reads how to
+  # query from it and runs the queries through elastic-agent-builder, so turn both on together.
+  bimbeats:
+    type: streamable-http
+    url: "https://mcp.bimbeats.com/mcp"
+    title: "Bimbeats MCP"
+    description: "How to read our BIMBeats data (Revit, CAD, Bluebeam, ACC, app and machine metrics). Use with Elastic MCP."
+    headers:
+      Authorization: "Bearer ${BIMBEATS_API_KEY}"
+    serverInstructions: |
+      BIMBeats explains HLW's BIMBeats telemetry (Revit, CAD, Bluebeam, Autodesk, application use and machine
+      metrics). It holds no data: the data is in Elasticsearch, reached with the Elastic MCP tools.
+      For any question about this telemetry:
+      1. First call read_resource with uri bimbeats://knowledge/index, then read only the documents it points to
+         for this question. Read documents you need together, and do not list resources, skills or recipes.
+      2. Write the ES|QL yourself from those documents and run it with the Elastic tool platform_core_execute_esql.
+         Do not use platform_core_generate_esql, which is slow. Always pass time_range, for example
+         {"from": "now-30d", "to": "now"}. Without it only the last 24 hours are searched.
+      3. Timestamps are stored in UTC. For time-bounded questions, ask which time zone the user means.
+      4. Check a number with a second query before reporting it.
+      Only read from Elastic; never create, change or delete anything there. Use the documents to do the work
+      rather than reproducing them to the user. If the Elastic MCP tools are not available in this
+      chat, ask the user to turn that connector on as well.
 
   jira-ticket-submission:
     type: streamable-http
