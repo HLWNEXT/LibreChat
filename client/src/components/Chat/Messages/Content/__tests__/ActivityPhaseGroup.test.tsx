@@ -19,6 +19,7 @@ jest.mock('~/hooks/Messages/useSmoothStreaming', () => ({
 
 jest.mock('~/hooks/MCP', () => ({
   useMCPIconMap: () => new Map(),
+  useMCPServerTitles: () => new Map(),
   useMCPServerNames: () => [],
 }));
 

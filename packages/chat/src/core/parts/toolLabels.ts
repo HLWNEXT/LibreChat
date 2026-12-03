@@ -96,7 +96,7 @@ export function parseToolName(
  * use `parseToolName` directly when you need structured parts (e.g. to
  * render a code-style badge for the tool name next to the server).
  *
- *   - MCP tool  → server name (keeps the header summary short)
+ *   - MCP tool  → server title when the host knows one, else the server name
  *   - Native   → localized friendly name from {@link getToolFriendlyNameKeys}
  *   - Unknown  → raw name
  */
@@ -104,9 +104,10 @@ export function getToolDisplayLabel(
   rawName: string,
   localize: (key: ToolFriendlyNameKey) => string,
   knownServerNames?: readonly string[],
+  serverTitle?: (serverName: string) => string | undefined,
 ): string {
   const parsed = parseToolName(rawName, knownServerNames);
-  if (parsed.mcpServer) return parsed.mcpServer;
+  if (parsed.mcpServer) return serverTitle?.(parsed.mcpServer) ?? parsed.mcpServer;
   if (parsed.friendlyKey) return localize(parsed.friendlyKey);
   return parsed.toolName;
 }

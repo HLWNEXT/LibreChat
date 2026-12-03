@@ -106,6 +106,7 @@ jest.mock('~/hooks', () => ({
 jest.mock('~/hooks/MCP', () => {
   return {
     useMCPIconMap: () => new Map(),
+    useMCPServerTitles: () => new Map(),
     useMCPServerNames: () => mockMCPServerNames,
   };
 });

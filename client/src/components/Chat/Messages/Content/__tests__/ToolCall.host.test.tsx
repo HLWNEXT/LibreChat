@@ -9,11 +9,13 @@ import '~/Providers/MessagePartsHostContext';
 const mockBindMCPOAuth = jest.fn();
 let mockServerNames: string[] = [];
 let mockIconMap = new Map<string, string>();
+let mockTitles = new Map<string, string>();
 
 jest.mock('~/hooks/MCP', () => ({
   ...jest.requireActual('~/hooks/MCP'),
   useMCPServerNames: () => mockServerNames,
   useMCPIconMap: () => mockIconMap,
+  useMCPServerTitles: () => mockTitles,
 }));
 
 jest.mock('librechat-data-provider', () => {
@@ -44,6 +46,7 @@ describe('app tool call host', () => {
     mockBindMCPOAuth.mockReset();
     mockServerNames = [];
     mockIconMap = new Map();
+    mockTitles = new Map();
     mockBindMCPOAuth.mockResolvedValue({ success: true });
   });
 
@@ -59,6 +62,23 @@ describe('app tool call host', () => {
     );
 
     expect(screen.getAllByText('Ran testFunction').length).toBeGreaterThan(0);
+  });
+
+  it('names an MCP server by its configured title on the completed card', () => {
+    mockServerNames = ['elastic-agent-builder'];
+    mockTitles = new Map([['elastic-agent-builder', 'Elastic MCP']]);
+    renderCard(
+      <ToolCall
+        args="{}"
+        name={`execute_esql${Constants.mcp_delimiter}elastic-agent-builder`}
+        output="rows"
+        initialProgress={1}
+        isSubmitting={false}
+      />,
+    );
+
+    expect(screen.getAllByText(/Elastic MCP/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/elastic-agent-builder/)).not.toBeInTheDocument();
   });
 
   it('binds the MCP server through the app data service when sign-in appears', async () => {
