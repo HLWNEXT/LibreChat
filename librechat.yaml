@@ -72,10 +72,16 @@ mcpServers:
 
   jira-ticket-submission:
     type: streamable-http
-    url: "${ATLASSIAN_URL}/v1/mcp"
+    url: "${ATLASSIAN_URL}/v1/mcp?server=jira"
     description: "Create, search and update Jira tickets"
     headers:
       Authorization: "Bearer ${JIRA_SERVICE_ACCOUNT_TOKEN}"
+
+  confluence-search:
+    type: streamable-http
+    url: "${ATLASSIAN_URL}/v1/mcp?server=confluence"
+    headers:
+      Authorization: "Bearer ${CONFLUENCE_SERVICE_ACCOUNT_TOKEN}"
 
   ai-image-engine:
     type: streamable-http
