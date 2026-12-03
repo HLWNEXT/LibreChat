@@ -43,12 +43,12 @@ import {
 } from '~/components/Chat/Messages/Content/Parts/slots';
 import ToolIcon, { getToolIconType } from '~/components/Chat/Messages/Content/ToolOutput/ToolIcon';
 import { getToolCallAttachments } from '~/components/Chat/Messages/Content/toolCallAttachment';
+import { useMCPIconMap, useMCPServerNames, useMCPServerTitles } from '~/hooks/MCP';
 import ProgressText from '~/components/Chat/Messages/Content/ProgressText';
 import ToolCallInfo from '~/components/Chat/Messages/Content/ToolCallInfo';
 import useSmoothStreaming from '~/hooks/Messages/useSmoothStreaming';
 import { ptcTraceByToolCallId, ptcTraceKey } from '~/hooks/SSE/ptc';
 import { sandboxStartingByToolCallId } from '~/hooks/SSE/sandbox';
-import { useMCPIconMap, useMCPServerNames } from '~/hooks/MCP';
 import { chatDirectionAtom } from '~/store/chatDirection';
 import { showThinkingAtom } from '~/store/showThinking';
 import { fontSizeAtom } from '~/store/fontSize';
@@ -150,11 +150,13 @@ function useAppToolCallChrome(): ToolCallChrome {
   const localize = useLocalize();
   const mcpServerNames = useMCPServerNames();
   const mcpIconMap = useMCPIconMap();
+  const mcpServerTitles = useMCPServerTitles();
   return useMemo(
     () => ({
       localize: (key, values) => localize(key as TranslationKeys, values as TOptions | undefined),
       mcpServerNames,
       mcpIconUrl: (serverName: string) => mcpIconMap.get(serverName),
+      mcpServerTitle: (serverName: string) => mcpServerTitles.get(serverName),
       bindMCPOAuth,
       bindActionOAuth,
       openUrl: openInNewTab,
@@ -166,7 +168,7 @@ function useAppToolCallChrome(): ToolCallChrome {
       ),
       renderAttachments: (attachments) => getToolCallAttachments()(attachments),
     }),
-    [localize, mcpServerNames, mcpIconMap],
+    [localize, mcpServerNames, mcpIconMap, mcpServerTitles],
   );
 }
 

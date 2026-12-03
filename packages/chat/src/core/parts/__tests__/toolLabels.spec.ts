@@ -54,6 +54,18 @@ describe('getToolDisplayLabel', () => {
     expect(getToolDisplayLabel('search_code_mcp_github', identityLocalize)).toBe('github');
   });
 
+  it('prefers the configured server title, and falls back to the name without one', () => {
+    const titles = new Map([['github', 'GitHub MCP']]);
+    const titleFor = (name: string) => titles.get(name);
+
+    expect(getToolDisplayLabel('search_code_mcp_github', identityLocalize, [], titleFor)).toBe(
+      'GitHub MCP',
+    );
+    expect(getToolDisplayLabel('search_code_mcp_gitlab', identityLocalize, [], titleFor)).toBe(
+      'gitlab',
+    );
+  });
+
   it('returns the friendly translation key for a known native tool', () => {
     /** The identity-localize stub returns the translation key itself,
      *  which is what the real `useLocalize` would resolve at render time. */

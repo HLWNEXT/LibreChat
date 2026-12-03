@@ -37,9 +37,9 @@ import {
 import type { TAttachment, TMessageContentParts } from 'librechat-data-provider';
 import type { ToolMeta } from '@librechat/chat';
 import type { PartWithIndex } from './ParallelContent';
+import { useMCPIconMap, useMCPServerNames, useMCPServerTitles } from '~/hooks/MCP';
 import { useLocalize, scheduleMessageContentLayoutReconcile } from '~/hooks';
 import { useMessagePartsHost } from '~/Providers/MessagePartsHostContext';
-import { useMCPIconMap, useMCPServerNames } from '~/hooks/MCP';
 import { MCPAppViews } from '~/components/MCPUIResource';
 import { cn, hasPendingAuthInPart } from '~/utils';
 import { HeaderActionSlotContext } from './slot';
@@ -110,6 +110,11 @@ export default function ToolCallGroup({
   const smoothStreaming = useMessagePartsHost().useSmoothStreaming();
   const mcpIconMap = useMCPIconMap();
   const mcpServerNames = useMCPServerNames();
+  const mcpServerTitles = useMCPServerTitles();
+  const mcpServerTitle = useCallback(
+    (serverName: string) => mcpServerTitles.get(serverName),
+    [mcpServerTitles],
+  );
   const rootRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
   const railHover = useRailHover();
@@ -225,7 +230,7 @@ export default function ToolCallGroup({
       if (!tool.name) {
         continue;
       }
-      const label = getToolDisplayLabel(tool.name, localize, mcpServerNames);
+      const label = getToolDisplayLabel(tool.name, localize, mcpServerNames, mcpServerTitle);
       toolLabels.add(label);
     }
 
@@ -247,7 +252,7 @@ export default function ToolCallGroup({
       executingCount,
       toolNameSummary,
     };
-  }, [toolMetadata, localize, mcpServerNames]);
+  }, [toolMetadata, localize, mcpServerNames, mcpServerTitle]);
 
   /** Reasoning interleaved with the tool calls renders inside the body but is
    *  hidden while collapsed. Note it in the header's accessible label so screen
@@ -330,9 +335,10 @@ export default function ToolCallGroup({
     toolMetadata[0]?.name != null &&
     parseToolName(toolMetadata[0].name, mcpServerNames).friendlyKey === 'com_ui_tool_name_code';
   const singleToolLabel = useMemo(() => {
-    const raw = getToolDisplayLabel(toolMetadata[0]?.name ?? '', localize, mcpServerNames);
+    const name = toolMetadata[0]?.name ?? '';
+    const raw = getToolDisplayLabel(name, localize, mcpServerNames, mcpServerTitle);
     return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : '';
-  }, [toolMetadata, localize, mcpServerNames]);
+  }, [toolMetadata, localize, mcpServerNames, mcpServerTitle]);
 
   const autoExpand = useMessagePartsHost().useAutoExpandTools();
   /** A labeled activity block is summarized by its header, so it collapses

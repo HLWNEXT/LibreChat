@@ -17,6 +17,7 @@ jest.mock('@librechat/chat/react', () => ({
 
 jest.mock('~/hooks/MCP', () => ({
   useMCPIconMap: () => new Map(),
+  useMCPServerTitles: () => new Map(),
   useMCPServerNames: () => [],
 }));
 
