@@ -1,0 +1,1549 @@
+{
+ "window": {
+  "since": "2026-09-01",
+  "lastMessage": "2026-11-30T19:37:33.914Z",
+  "days": 91
+ },
+ "users": {
+  "registered": 127,
+  "byRole": {
+   "ADMIN": 7,
+   "USER": 120
+  },
+  "newSinceSep1": 106,
+  "newByMonth": {
+   "2026-09": 59,
+   "2026-10": 29,
+   "2026-11": 18
+  },
+  "activeSinceSep1": 106,
+  "activePct": 83.5,
+  "memoryOptedOut": 0
+ },
+ "mau": {
+  "2026-09": 62,
+  "2026-10": 71,
+  "2026-11": 59
+ },
+ "wau": {
+  "2026-08-31": 25,
+  "2026-09-07": 31,
+  "2026-09-14": 20,
+  "2026-09-21": 23,
+  "2026-09-28": 37,
+  "2026-10-05": 34,
+  "2026-10-12": 35,
+  "2026-10-19": 40,
+  "2026-10-26": 40,
+  "2026-11-02": 28,
+  "2026-11-09": 30,
+  "2026-11-16": 34,
+  "2026-11-23": 18,
+  "2026-11-30": 6
+ },
+ "dau": {
+  "daysWithActivity": 79,
+  "avgAllDaysWithActivity": 9,
+  "avgWeekday": 11,
+  "max": [
+   "2026-10-20",
+   20
+  ],
+  "byMonthAvgWeekday": {
+   "2026-09": 8.4,
+   "2026-10": 13.8,
+   "2026-11": 10.7
+  }
+ },
+ "firstTimeActiveByMonth": {
+  "2026-10": 29,
+  "2026-11": 12,
+  "2026-09": 49
+ },
+ "activeUsersWithPriorUse": 16,
+ "retention": {
+  "2026-09->2026-10": 62.9,
+  "2026-10->2026-11": 63.4
+ },
+ "perUserDist": {
+  "msgs": {
+   "median": 6,
+   "p90": 128,
+   "max": 533
+  },
+  "activeDays": {
+   "median": 3,
+   "p90": 21
+  }
+ },
+ "msgBins": {
+  "1-4": 41,
+  "5-19": 31,
+  "20-49": 11,
+  "50-99": 9,
+  "100+": 14
+ },
+ "activeDayBins": {
+  "1 day": 39,
+  "2-4 days": 26,
+  "5-14 days": 27,
+  "15-29 days": 7,
+  "30+ days": 7
+ },
+ "concentration": {
+  "top1": 12.7,
+  "top3": 26.3,
+  "top5": 37.4,
+  "top10": 57.4
+ },
+ "topUsers": [
+  {
+   "id": "U01",
+   "role": "ADMIN",
+   "msgs": 533,
+   "convos": 109,
+   "activeDays": 41
+  },
+  {
+   "id": "U02",
+   "role": "USER",
+   "msgs": 301,
+   "convos": 42,
+   "activeDays": 33
+  },
+  {
+   "id": "U03",
+   "role": "USER",
+   "msgs": 269,
+   "convos": 36,
+   "activeDays": 3
+  },
+  {
+   "id": "U04",
+   "role": "USER",
+   "msgs": 234,
+   "convos": 90,
+   "activeDays": 39
+  },
+  {
+   "id": "U05",
+   "role": "USER",
+   "msgs": 231,
+   "convos": 95,
+   "activeDays": 30
+  },
+  {
+   "id": "U06",
+   "role": "ADMIN",
+   "msgs": 207,
+   "convos": 71,
+   "activeDays": 26
+  },
+  {
+   "id": "U07",
+   "role": "ADMIN",
+   "msgs": 184,
+   "convos": 74,
+   "activeDays": 33
+  },
+  {
+   "id": "U08",
+   "role": "ADMIN",
+   "msgs": 162,
+   "convos": 57,
+   "activeDays": 30
+  },
+  {
+   "id": "U09",
+   "role": "USER",
+   "msgs": 155,
+   "convos": 31,
+   "activeDays": 6
+  },
+  {
+   "id": "U10",
+   "role": "USER",
+   "msgs": 129,
+   "convos": 26,
+   "activeDays": 21
+  }
+ ],
+ "messages": {
+  "total": 8420,
+  "user": 4192,
+  "assistant": 4228,
+  "byEndpoint": {
+   "agents": 7734,
+   "azureOpenAI": 587,
+   "openAI": 98,
+   "n/a": 1
+  },
+  "errorFlag": 1,
+  "errorContentBlocks": 96,
+  "withFiles": 838,
+  "temporary": 0,
+  "unfinished": 7
+ },
+ "userMsgsByMonth": {
+  "2026-09": 1070,
+  "2026-10": 1835,
+  "2026-11": 1287
+ },
+ "convosByMonth": {
+  "2026-10": 499,
+  "2026-09": 355,
+  "2026-11": 340
+ },
+ "conversations": {
+  "created": 1194,
+  "withAgent": 1192,
+  "temporary": 0,
+  "withUserMsgs": 1201,
+  "userTurnsMedian": 2,
+  "userTurnsP90": 7,
+  "userTurnsMean": 3.49,
+  "oneTurnPct": 38.1,
+  "fivePlusPct": 21.6
+ },
+ "convoBySpec": {
+  "norm": 878,
+  "(none)": 316
+ },
+ "promptLen": {
+  "n": 4175,
+  "median": 62,
+  "p90": 433,
+  "p99": 6153,
+  "mean": 533,
+  "buckets": {
+   "<50": 1730,
+   "50-199": 1583,
+   "200-999": 662,
+   "1000+": 200
+  }
+ },
+ "byHourET": [
+  13,
+  8,
+  9,
+  17,
+  54,
+  37,
+  44,
+  19,
+  54,
+  186,
+  423,
+  346,
+  347,
+  331,
+  503,
+  399,
+  398,
+  332,
+  247,
+  167,
+  138,
+  77,
+  24,
+  19
+ ],
+ "byWeekday": {
+  "Mon": 716,
+  "Tue": 737,
+  "Wed": 1060,
+  "Thu": 984,
+  "Fri": 635,
+  "Sat": 18,
+  "Sun": 42
+ },
+ "latencySec": {
+  "n": 4224,
+  "median": 8.62,
+  "p90": 31.919,
+  "p99": 103.486
+ },
+ "tools": {
+  "assistantMsgsWithToolCalls": 1965,
+  "totalCalls": 5837,
+  "top": [
+   {
+    "name": "mcp:ai-image-engine",
+    "calls": 2198,
+    "users": 18
+   },
+   {
+    "name": "file_search",
+    "calls": 824,
+    "users": 24
+   },
+   {
+    "name": "mcp:rfp-search",
+    "calls": 785,
+    "users": 9
+   },
+   {
+    "name": "subagent",
+    "calls": 759,
+    "users": 74
+   },
+   {
+    "name": "bash_tool",
+    "calls": 394,
+    "users": 26
+   },
+   {
+    "name": "skill",
+    "calls": 330,
+    "users": 24
+   },
+   {
+    "name": "read_file",
+    "calls": 139,
+    "users": 15
+   },
+   {
+    "name": "lc_transfer_to_agent",
+    "calls": 88,
+    "users": 22
+   },
+   {
+    "name": "edit_file",
+    "calls": 70,
+    "users": 2
+   },
+   {
+    "name": "create_file",
+    "calls": 57,
+    "users": 3
+   },
+   {
+    "name": "mcp:bim-search",
+    "calls": 56,
+    "users": 10
+   },
+   {
+    "name": "mcp:cogram",
+    "calls": 55,
+    "users": 2
+   },
+   {
+    "name": "mcp:confluence-search",
+    "calls": 36,
+    "users": 1
+   },
+   {
+    "name": "mcp:hr-search",
+    "calls": 21,
+    "users": 10
+   },
+   {
+    "name": "mcp:deltek-search",
+    "calls": 13,
+    "users": 5
+   },
+   {
+    "name": "mcp:jira-ticket-submission",
+    "calls": 12,
+    "users": 2
+   }
+  ]
+ },
+ "mcpServers": [
+  {
+   "name": "ai-image-engine",
+   "calls": 2198,
+   "users": 18
+  },
+  {
+   "name": "rfp-search",
+   "calls": 785,
+   "users": 9
+  },
+  {
+   "name": "bim-search",
+   "calls": 56,
+   "users": 10
+  },
+  {
+   "name": "cogram",
+   "calls": 55,
+   "users": 2
+  },
+  {
+   "name": "confluence-search",
+   "calls": 36,
+   "users": 1
+  },
+  {
+   "name": "hr-search",
+   "calls": 21,
+   "users": 10
+  },
+  {
+   "name": "deltek-search",
+   "calls": 13,
+   "users": 5
+  },
+  {
+   "name": "jira-ticket-submission",
+   "calls": 12,
+   "users": 2
+  }
+ ],
+ "skillInvocations": [
+  {
+   "name": "rfp-support-reference-review",
+   "calls": 71,
+   "users": 4
+  },
+  {
+   "name": "generate-image",
+   "calls": 56,
+   "users": 1
+  },
+  {
+   "name": "image-annotation-canvas",
+   "calls": 42,
+   "users": 3
+  },
+  {
+   "name": "image-style-transfer-prompt-generator",
+   "calls": 28,
+   "users": 8
+  },
+  {
+   "name": "skill-maker",
+   "calls": 22,
+   "users": 3
+  },
+  {
+   "name": "diagram-design",
+   "calls": 19,
+   "users": 11
+  },
+  {
+   "name": "next-internal-meeting",
+   "calls": 13,
+   "users": 6
+  },
+  {
+   "name": "revit-family-builder",
+   "calls": 10,
+   "users": 2
+  },
+  {
+   "name": "librechat-skill-generator",
+   "calls": 8,
+   "users": 1
+  },
+  {
+   "name": "image-editing-optimization",
+   "calls": 6,
+   "users": 1
+  },
+  {
+   "name": "obsidian-markdown",
+   "calls": 6,
+   "users": 1
+  },
+  {
+   "name": "finish-schedule-extractor",
+   "calls": 6,
+   "users": 3
+  },
+  {
+   "name": "image-prompt-optimization",
+   "calls": 5,
+   "users": 1
+  },
+  {
+   "name": "next-meeting-minutes",
+   "calls": 5,
+   "users": 2
+  },
+  {
+   "name": "hlw-letterhead",
+   "calls": 5,
+   "users": 3
+  },
+  {
+   "name": "zoning-analysis-nyc",
+   "calls": 5,
+   "users": 2
+  },
+  {
+   "name": "vif-request-drafter",
+   "calls": 4,
+   "users": 2
+  },
+  {
+   "name": "environmental-analysis",
+   "calls": 3,
+   "users": 2
+  },
+  {
+   "name": "business-insight-client-profile",
+   "calls": 3,
+   "users": 1
+  },
+  {
+   "name": "design-tech-product-review",
+   "calls": 2,
+   "users": 1
+  },
+  {
+   "name": "quality-reference-review",
+   "calls": 2,
+   "users": 1
+  },
+  {
+   "name": "self",
+   "calls": 1,
+   "users": 1
+  },
+  {
+   "name": "interior-workplace-benchmarking",
+   "calls": 1,
+   "users": 1
+  },
+  {
+   "name": "slide-deck-generator",
+   "calls": 1,
+   "users": 1
+  },
+  {
+   "name": "nyc-property-report",
+   "calls": 1,
+   "users": 1
+  },
+  {
+   "name": "workplace-programmer",
+   "calls": 1,
+   "users": 1
+  },
+  {
+   "name": "boma-area-calculator",
+   "calls": 1,
+   "users": 1
+  },
+  {
+   "name": "aia-2030-ddx-bulk-exporter",
+   "calls": 1,
+   "users": 1
+  },
+  {
+   "name": "reality-capture-proposal-generator",
+   "calls": 1,
+   "users": 1
+  },
+  {
+   "name": "revit-view-range-troubleshooting",
+   "calls": 1,
+   "users": 1
+  }
+ ],
+ "manualSkills": [
+  {
+   "name": "revit-family-builder",
+   "calls": 3
+  },
+  {
+   "name": "diagram-design",
+   "calls": 2
+  },
+  {
+   "name": "finish-schedule-extractor",
+   "calls": 2
+  },
+  {
+   "name": "obsidian-markdown",
+   "calls": 2
+  },
+  {
+   "name": "image-annotation-canvas",
+   "calls": 2
+  },
+  {
+   "name": "vif-request-drafter",
+   "calls": 1
+  },
+  {
+   "name": "next-meeting-minutes",
+   "calls": 1
+  },
+  {
+   "name": "zoning-analysis-nyc",
+   "calls": 1
+  }
+ ],
+ "imageGenerationCalls": 0,
+ "tokens": {
+  "totals": {
+   "prompt": 241638188,
+   "completion": 3924894,
+   "usd": 160.6,
+   "transactions": 23486
+  },
+  "byContext": [
+   {
+    "k": "title",
+    "prompt": 229180,
+    "completion": 45915,
+    "usd": 0.75,
+    "calls": 1262
+   },
+   {
+    "k": "message",
+    "prompt": 224902056,
+    "completion": 3354953,
+    "usd": 146.12,
+    "calls": 8753
+   },
+   {
+    "k": "subagent",
+    "prompt": 15898175,
+    "completion": 496474,
+    "usd": 12.93,
+    "calls": 1715
+   },
+   {
+    "k": "summarization",
+    "prompt": 479658,
+    "completion": 13768,
+    "usd": 0.78,
+    "calls": 7
+   },
+   {
+    "k": "abort",
+    "prompt": 129119,
+    "completion": 13784,
+    "usd": 0.02,
+    "calls": 6
+   }
+  ],
+  "byModel": [
+   {
+    "k": "gpt-5.6-luna",
+    "prompt": 200930491,
+    "completion": 3388445,
+    "usd": 150.66,
+    "calls": 10051
+   },
+   {
+    "k": "gpt-6-luna",
+    "prompt": 40707697,
+    "completion": 536449,
+    "usd": 9.93,
+    "calls": 1692
+   }
+  ],
+  "byMonth": [
+   {
+    "k": "2026-09",
+    "prompt": 43343321,
+    "completion": 1113654,
+    "usd": 38.87,
+    "calls": 3008
+   },
+   {
+    "k": "2026-10",
+    "prompt": 112008856,
+    "completion": 1611067,
+    "usd": 80.76,
+    "calls": 5419
+   },
+   {
+    "k": "2026-11",
+    "prompt": 86286011,
+    "completion": 1200173,
+    "usd": 40.97,
+    "calls": 3316
+   }
+  ],
+  "perUser": {
+   "users": 106,
+   "medianUsd": 0.13,
+   "p90Usd": 4.08,
+   "top5SharePct": 48.6,
+   "top10SharePct": 68.6,
+   "top": [
+    {
+     "id": "U01",
+     "prompt": 38128281,
+     "completion": 868559,
+     "usd": 24.59
+    },
+    {
+     "id": "U02",
+     "prompt": 25810787,
+     "completion": 253820,
+     "usd": 18.52
+    },
+    {
+     "id": "U16",
+     "prompt": 13603216,
+     "completion": 271385,
+     "usd": 14.35
+    },
+    {
+     "id": "U10",
+     "prompt": 16659056,
+     "completion": 128344,
+     "usd": 10.95
+    },
+    {
+     "id": "U03",
+     "prompt": 19900194,
+     "completion": 193347,
+     "usd": 9.61
+    },
+    {
+     "id": "U07",
+     "prompt": 9685202,
+     "completion": 193568,
+     "usd": 8.41
+    },
+    {
+     "id": "U09",
+     "prompt": 15445993,
+     "completion": 78750,
+     "usd": 6.15
+    },
+    {
+     "id": "U04",
+     "prompt": 7307511,
+     "completion": 162927,
+     "usd": 6.14
+    },
+    {
+     "id": "U08",
+     "prompt": 13625652,
+     "completion": 175615,
+     "usd": 6.11
+    },
+    {
+     "id": "U06",
+     "prompt": 7699459,
+     "completion": 145082,
+     "usd": 5.31
+    }
+   ]
+  },
+  "byAgent": [
+   {
+    "agent": "Norm Assistant",
+    "prompt": 98774267,
+    "completion": 2204526,
+    "usd": 77.46,
+    "calls": 6397
+   },
+   {
+    "agent": "RFP Assistant",
+    "prompt": 41449168,
+    "completion": 379783,
+    "usd": 28.43,
+    "calls": 864
+   },
+   {
+    "agent": "Magic Box",
+    "prompt": 62575377,
+    "completion": 579324,
+    "usd": 24.51,
+    "calls": 2937
+   },
+   {
+    "agent": "azureOpenAI__gpt-5.6-luna",
+    "prompt": 15534514,
+    "completion": 373925,
+    "usd": 13.94,
+    "calls": 515
+   },
+   {
+    "agent": "(older convo)",
+    "prompt": 9222263,
+    "completion": 169439,
+    "usd": 7.09,
+    "calls": 606
+   },
+   {
+    "agent": "Next Admin",
+    "prompt": 3797139,
+    "completion": 16834,
+    "usd": 3.9,
+    "calls": 50
+   },
+   {
+    "agent": "Magic Box (dev)",
+    "prompt": 2486782,
+    "completion": 80011,
+    "usd": 3.8,
+    "calls": 94
+   },
+   {
+    "agent": "Design Technology Agent",
+    "prompt": 610291,
+    "completion": 14079,
+    "usd": 0.57,
+    "calls": 43
+   },
+   {
+    "agent": "Dev Agent",
+    "prompt": 6661559,
+    "completion": 74482,
+    "usd": 0.3,
+    "calls": 152
+   },
+   {
+    "agent": "Magic Box 2",
+    "prompt": 275941,
+    "completion": 12041,
+    "usd": 0.28,
+    "calls": 14
+   },
+   {
+    "agent": "Historical Project Public Search",
+    "prompt": 148779,
+    "completion": 3952,
+    "usd": 0.17,
+    "calls": 16
+   },
+   {
+    "agent": "azureOpenAI__gpt-6-luna",
+    "prompt": 22551,
+    "completion": 12152,
+    "usd": 0.08,
+    "calls": 22
+   },
+   {
+    "agent": "People & Culture Agent",
+    "prompt": 39887,
+    "completion": 2399,
+    "usd": 0.06,
+    "calls": 18
+   },
+   {
+    "agent": "Deltek Specialist",
+    "prompt": 38649,
+    "completion": 1769,
+    "usd": 0.02,
+    "calls": 13
+   },
+   {
+    "agent": "IT Agent",
+    "prompt": 1021,
+    "completion": 178,
+    "usd": 0,
+    "calls": 2
+   }
+  ]
+ },
+ "cost": {
+  "daysWithUse": 79,
+  "avgPerActiveDay": 2.03,
+  "maxDay": [
+   "2026-11-16",
+   8.28
+  ]
+ },
+ "perReply": {
+  "n": 4357,
+  "promptMedian": 21705,
+  "promptP90": 123708,
+  "completionMedian": 372,
+  "completionP90": 1684
+ },
+ "agents": {
+  "total": 19,
+  "createdSinceSep1": 4,
+  "withConvosInWindow": 14,
+  "usage": [
+   {
+    "agent": "Norm Assistant",
+    "convos": 882,
+    "userMsgs": 2387,
+    "users": 102
+   },
+   {
+    "agent": "Magic Box",
+    "convos": 135,
+    "userMsgs": 894,
+    "users": 18
+   },
+   {
+    "agent": "RFP Assistant",
+    "convos": 75,
+    "userMsgs": 428,
+    "users": 8
+   },
+   {
+    "agent": "azureOpenAI__gpt-5.6-luna",
+    "convos": 61,
+    "userMsgs": 277,
+    "users": 10
+   },
+   {
+    "agent": "Dev Agent",
+    "convos": 8,
+    "userMsgs": 41,
+    "users": 1
+   },
+   {
+    "agent": "Magic Box (dev)",
+    "convos": 7,
+    "userMsgs": 32,
+    "users": 2
+   },
+   {
+    "agent": "People & Culture Agent",
+    "convos": 6,
+    "userMsgs": 8,
+    "users": 5
+   },
+   {
+    "agent": "Historical Project Public Search",
+    "convos": 4,
+    "userMsgs": 13,
+    "users": 3
+   },
+   {
+    "agent": "azureOpenAI__gpt-6-luna",
+    "convos": 4,
+    "userMsgs": 18,
+    "users": 2
+   },
+   {
+    "agent": "Design Technology Agent",
+    "convos": 3,
+    "userMsgs": 14,
+    "users": 3
+   },
+   {
+    "agent": "Next Admin",
+    "convos": 3,
+    "userMsgs": 22,
+    "users": 2
+   },
+   {
+    "agent": "(no agent)",
+    "convos": 2,
+    "userMsgs": 45,
+    "users": 2
+   },
+   {
+    "agent": "Deltek Specialist",
+    "convos": 2,
+    "userMsgs": 2,
+    "users": 2
+   },
+   {
+    "agent": "IT Agent",
+    "convos": 1,
+    "userMsgs": 1,
+    "users": 1
+   },
+   {
+    "agent": "Magic Box 2",
+    "convos": 1,
+    "userMsgs": 10,
+    "users": 1
+   }
+  ],
+  "authors": 3,
+  "byCategory": {
+   "rd": 1,
+   "hr": 1,
+   "general": 12,
+   "finance": 1,
+   "it": 3,
+   "sales": 1
+  },
+  "noConvosInWindow": [
+   "Pinnacle Series Training Specialist",
+   "Minutes of Meeting Builder",
+   "Letterhead Branding",
+   "Alt Text Generator",
+   "file extractor",
+   "image editor",
+   "image prompt enhancer"
+  ]
+ },
+ "nonAgentConvosByEndpoint": {
+  "openAI": 2
+ },
+ "skills": {
+  "total": 56,
+  "createdSinceSep1": 42,
+  "authors": 7,
+  "bySource": {
+   "inline": 55,
+   "github": 1
+  },
+  "alwaysApply": 0,
+  "neverInvoked": 25,
+  "totalInvocations": 330,
+  "distinctInvoked": 30
+ },
+ "files": {
+  "uploadedSinceSep1": 1831,
+  "byContext": {
+   "message_attachment": 1184,
+   "execute_code": 142,
+   "image_generation": 505
+  },
+  "users": 62,
+  "mb": 2936,
+  "topTypes": [
+   [
+    "image/png",
+    1340
+   ],
+   [
+    "application/pdf",
+    239
+   ],
+   [
+    "text/plain",
+    98
+   ],
+   [
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    67
+   ],
+   [
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    49
+   ],
+   [
+    "text/markdown",
+    10
+   ],
+   [
+    "text/csv",
+    10
+   ],
+   [
+    "text/html",
+    6
+   ],
+   [
+    "text/x-python",
+    6
+   ],
+   [
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    4
+   ]
+  ]
+ },
+ "sharedLinks": {
+  "created": 21,
+  "users": 6
+ },
+ "memory": {
+  "entries": 581,
+  "users": 50,
+  "createdSinceSep1": 0,
+  "updatedSinceSep1": 0
+ },
+ "promptLibrary": {
+  "groups": 10,
+  "generations": 35,
+  "authors": 6,
+  "top": [
+   {
+    "name": "generate image",
+    "n": 16
+   },
+   {
+    "name": "Comma Separated Emails",
+    "n": 7
+   },
+   {
+    "name": "Concept Narrative Generator",
+    "n": 4
+   },
+   {
+    "name": "Keynote Standardizer",
+    "n": 4
+   },
+   {
+    "name": "Alt Text Generation",
+    "n": 2
+   }
+  ]
+ },
+ "acl": [
+  {
+   "_id": {
+    "rt": "mcpServer",
+    "pt": "user"
+   },
+   "n": 2
+  },
+  {
+   "_id": {
+    "rt": "agent",
+    "pt": "user"
+   },
+   "n": 30
+  },
+  {
+   "_id": {
+    "rt": "remoteAgent",
+    "pt": "user"
+   },
+   "n": 26
+  },
+  {
+   "_id": {
+    "rt": "skill",
+    "pt": "group"
+   },
+   "n": 14
+  },
+  {
+   "_id": {
+    "rt": "sharedLink",
+    "pt": "user"
+   },
+   "n": 31
+  },
+  {
+   "_id": {
+    "rt": "agent",
+    "pt": "public"
+   },
+   "n": 8
+  },
+  {
+   "_id": {
+    "rt": "promptGroup",
+    "pt": "user"
+   },
+   "n": 10
+  },
+  {
+   "_id": {
+    "rt": "promptGroup",
+    "pt": "group"
+   },
+   "n": 2
+  },
+  {
+   "_id": {
+    "rt": "remoteAgent",
+    "pt": "role"
+   },
+   "n": 1
+  },
+  {
+   "_id": {
+    "rt": "agent",
+    "pt": "group"
+   },
+   "n": 12
+  },
+  {
+   "_id": {
+    "rt": "sharedLink",
+    "pt": "public"
+   },
+   "n": 31
+  },
+  {
+   "_id": {
+    "rt": "skill",
+    "pt": "user"
+   },
+   "n": 63
+  },
+  {
+   "_id": {
+    "rt": "skill",
+    "pt": "public"
+   },
+   "n": 5
+  },
+  {
+   "_id": {
+    "rt": "agent",
+    "pt": "role"
+   },
+   "n": 3
+  }
+ ],
+ "mcpConfigured": [
+  "cogram",
+  "figma"
+ ],
+ "titleTerms": [
+  [
+   "revit",
+   88
+  ],
+  [
+   "hlw",
+   67
+  ],
+  [
+   "image",
+   65
+  ],
+  [
+   "project",
+   58
+  ],
+  [
+   "request",
+   52
+  ],
+  [
+   "office",
+   33
+  ],
+  [
+   "design",
+   29
+  ],
+  [
+   "photorealistic",
+   29
+  ],
+  [
+   "wall",
+   25
+  ],
+  [
+   "door",
+   24
+  ],
+  [
+   "email",
+   23
+  ],
+  [
+   "demo",
+   23
+  ],
+  [
+   "pto",
+   23
+  ],
+  [
+   "editing",
+   22
+  ],
+  [
+   "proposal",
+   21
+  ],
+  [
+   "review",
+   21
+  ],
+  [
+   "update",
+   20
+  ],
+  [
+   "schedule",
+   20
+  ],
+  [
+   "product",
+   19
+  ],
+  [
+   "model",
+   18
+  ],
+  [
+   "meeting",
+   17
+  ],
+  [
+   "link",
+   17
+  ],
+  [
+   "requirements",
+   17
+  ],
+  [
+   "room",
+   17
+  ],
+  [
+   "inquiry",
+   16
+  ],
+  [
+   "policy",
+   16
+  ],
+  [
+   "page",
+   16
+  ],
+  [
+   "plan",
+   16
+  ],
+  [
+   "code",
+   15
+  ],
+  [
+   "projects",
+   15
+  ],
+  [
+   "sheet",
+   15
+  ],
+  [
+   "stair",
+   14
+  ],
+  [
+   "excel",
+   14
+  ],
+  [
+   "find",
+   13
+  ],
+  [
+   "list",
+   13
+  ],
+  [
+   "summary",
+   13
+  ],
+  [
+   "ceiling",
+   13
+  ],
+  [
+   "team",
+   12
+  ],
+  [
+   "bluebeam",
+   12
+  ],
+  [
+   "missing",
+   12
+  ],
+  [
+   "rfp",
+   12
+  ],
+  [
+   "interior",
+   11
+  ],
+  [
+   "layout",
+   11
+  ],
+  [
+   "building",
+   11
+  ],
+  [
+   "finding",
+   11
+  ],
+  [
+   "location",
+   11
+  ],
+  [
+   "proposals",
+   11
+  ],
+  [
+   "desk",
+   11
+  ],
+  [
+   "fixture",
+   11
+  ],
+  [
+   "enhancement",
+   11
+  ],
+  [
+   "rendering",
+   11
+  ],
+  [
+   "family",
+   10
+  ],
+  [
+   "scope",
+   10
+  ],
+  [
+   "spreadsheet",
+   10
+  ],
+  [
+   "meaning",
+   10
+  ],
+  [
+   "sketch",
+   10
+  ],
+  [
+   "understanding",
+   10
+  ],
+  [
+   "furniture",
+   10
+  ],
+  [
+   "people",
+   10
+  ],
+  [
+   "bim",
+   9
+  ],
+  [
+   "day",
+   9
+  ],
+  [
+   "file",
+   9
+  ],
+  [
+   "naming",
+   9
+  ],
+  [
+   "comparison",
+   9
+  ],
+  [
+   "notes",
+   9
+  ],
+  [
+   "minutes",
+   9
+  ],
+  [
+   "lobby",
+   9
+  ],
+  [
+   "first",
+   9
+  ],
+  [
+   "view",
+   9
+  ],
+  [
+   "clarifying",
+   9
+  ]
+ ],
+ "untitled": 7,
+ "weekly": [
+  {
+   "week": "2026-08-31",
+   "userMsgs": 197,
+   "convos": 79,
+   "activeUsers": 25
+  },
+  {
+   "week": "2026-09-07",
+   "userMsgs": 261,
+   "convos": 82,
+   "activeUsers": 31
+  },
+  {
+   "week": "2026-09-14",
+   "userMsgs": 153,
+   "convos": 54,
+   "activeUsers": 20
+  },
+  {
+   "week": "2026-09-21",
+   "userMsgs": 188,
+   "convos": 61,
+   "activeUsers": 23
+  },
+  {
+   "week": "2026-09-28",
+   "userMsgs": 361,
+   "convos": 128,
+   "activeUsers": 37
+  },
+  {
+   "week": "2026-10-05",
+   "userMsgs": 267,
+   "convos": 100,
+   "activeUsers": 34
+  },
+  {
+   "week": "2026-10-12",
+   "userMsgs": 411,
+   "convos": 120,
+   "activeUsers": 35
+  },
+  {
+   "week": "2026-10-19",
+   "userMsgs": 482,
+   "convos": 124,
+   "activeUsers": 40
+  },
+  {
+   "week": "2026-10-26",
+   "userMsgs": 586,
+   "convos": 145,
+   "activeUsers": 40
+  },
+  {
+   "week": "2026-11-02",
+   "userMsgs": 367,
+   "convos": 102,
+   "activeUsers": 28
+  },
+  {
+   "week": "2026-11-09",
+   "userMsgs": 330,
+   "convos": 85,
+   "activeUsers": 30
+  },
+  {
+   "week": "2026-11-16",
+   "userMsgs": 426,
+   "convos": 116,
+   "activeUsers": 34
+  },
+  {
+   "week": "2026-11-23",
+   "userMsgs": 137,
+   "convos": 46,
+   "activeUsers": 18
+  },
+  {
+   "week": "2026-11-30",
+   "userMsgs": 26,
+   "convos": 8,
+   "activeUsers": 6
+  }
+ ]
+}

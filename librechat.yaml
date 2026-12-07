@@ -6,51 +6,109 @@ mcpServers:
   hr-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/hr"
+    description: "HR policies, benefits, time off and payroll"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
   bim-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/bim"
+    description: "HLW BIM standards and Revit/CAD guides"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
   bim-training-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/bim-training"
+    description: "Pinnacle Series BIM training courses"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
   deltek-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/deltek"
+    description: "Deltek how-tos: time, expenses and projects"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
   rfp-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/rfp"
+    description: "Past HLW proposals, approaches and fees"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
   elastic-agent-builder:
     type: streamable-http
     url: "${KIBANA_URL}api/agent_builder/mcp"
+    title: "Elastic MCP"
+    description: "Query HLW data stored in Elasticsearch"
     headers:
       Authorization: "ApiKey ${ELASTIC_AGENT_BUILDER_API_KEY}"
 
+  # BIMBeats: the guidebook for our BIMBeats telemetry. It holds no data itself; the model reads how to
+  # query from it and runs the queries through elastic-agent-builder, so turn both on together.
+  bimbeats:
+    type: streamable-http
+    url: "https://mcp.bimbeats.com/mcp"
+    title: "Bimbeats MCP"
+    description: "Bimbeats data guide. Use with Elastic MCP"
+    headers:
+      Authorization: "Bearer ${BIMBEATS_API_KEY}"
+    serverInstructions: |
+      BIMBeats explains HLW's BIMBeats telemetry (Revit, CAD, Bluebeam, Autodesk, application use and machine
+      metrics). It holds no data: the data is in Elasticsearch, reached with the Elastic MCP tools.
+      For any question about this telemetry:
+      1. First call read_resource with uri bimbeats://knowledge/index, then read only the documents it points to
+         for this question. Read documents you need together, and do not list resources, skills or recipes.
+      2. Write the ES|QL yourself from those documents and run it with the Elastic tool platform_core_execute_esql.
+         Do not use platform_core_generate_esql, which is slow. Always pass time_range, for example
+         {"from": "now-30d", "to": "now"}. Without it only the last 24 hours are searched.
+      3. Timestamps are stored in UTC. For time-bounded questions, ask which time zone the user means.
+      4. Check a number with a second query before reporting it.
+      Only read from Elastic; never create, change or delete anything there. Use the documents to do the work
+      rather than reproducing them to the user. If the Elastic MCP tools are not available in this
+      chat, ask the user to turn that connector on as well.
+
   jira-ticket-submission:
     type: streamable-http
-    url: "${ATLASSIAN_URL}/v1/mcp"
+    url: "${ATLASSIAN_URL}/v1/mcp?server=jira"
+    description: "Create, search and update Jira tickets"
     headers:
       Authorization: "Bearer ${JIRA_SERVICE_ACCOUNT_TOKEN}"
+
+  confluence-search:
+    type: streamable-http
+    url: "${ATLASSIAN_URL}/v1/mcp?server=confluence"
+    description: "Search and read HLW Confluence pages"
+    headers:
+      Authorization: "Bearer ${CONFLUENCE_SERVICE_ACCOUNT_TOKEN}"
 
   ai-image-engine:
     type: streamable-http
     url: "${COMFYMCP_URL}"
+    description: "Generate and restyle images with AI"
     headers:
       Authorization: "Bearer ${COMFYMCP_SECRET_TOKEN}"
       X-User-Email: "{{LIBRECHAT_USER_EMAIL}}"
+
+  # Autodesk Forma (formerly Autodesk Construction Cloud), read-only. Each user signs in with their own Autodesk
+  # account, so they only see projects they can open. Needs ACC_MCP_URL, ACC_MCP_SECRET, ACC_CLIENT_ID and
+  # ACC_CLIENT_SECRET in the environment (see docs/feature-acc-connector/design.md).
+  forma:
+    type: streamable-http
+    url: "${ACC_MCP_URL}"
+    title: "Autodesk Forma"
+    description: "Search your Forma projects (read-only)"
+    headers:
+      X-MCP-Secret: "${ACC_MCP_SECRET}"
+    requiresOAuth: true
+    oauth:
+      authorization_url: "https://developer.api.autodesk.com/authentication/v2/authorize"
+      token_url: "https://developer.api.autodesk.com/authentication/v2/token"
+      client_id: "${ACC_CLIENT_ID}"
+      client_secret: "${ACC_CLIENT_SECRET}"
+      scope: "data:read data:search user-profile:read"
 
 interface:
   customWelcome: "Hey {{user.name}}, Norm here. What are we solving today?"
