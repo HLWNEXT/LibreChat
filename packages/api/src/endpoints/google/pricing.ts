@@ -1,3 +1,4 @@
+import { isGeminiNeon, isGeminiHydrogen, getGeminiHydrogenRates } from 'librechat-data-provider';
 import type { TGoogleTokenConfig } from 'librechat-data-provider';
 import type { EndpointTokenConfig } from '~/types';
 
@@ -5,13 +6,25 @@ import type { EndpointTokenConfig } from '~/types';
 export function getGoogleTokenConfig(
   model: string,
   configured?: TGoogleTokenConfig,
+  location?: string,
 ): EndpointTokenConfig[string] | undefined {
-  if (!configured) {
-    return undefined;
-  }
   const bareModel = model.replace(/^models\//, '');
   const keys = [model, bareModel, `models/${bareModel}`];
-  const key = keys.find((candidate) => Object.prototype.hasOwnProperty.call(configured, candidate));
-  const rates = key == null ? undefined : configured[key];
-  return rates == null ? undefined : { ...rates, read: rates.cacheRead };
+  const key = keys.find(
+    (candidate) => configured && Object.prototype.hasOwnProperty.call(configured, candidate),
+  );
+  const rates = key == null ? undefined : configured?.[key];
+  if (rates) {
+    return { ...rates, read: rates.cacheRead };
+  }
+  if (isGeminiNeon(model)) {
+    const regional = location != null && location !== '' && location !== 'global';
+    const read = regional ? 0.165 : 0.15;
+    return { prompt: regional ? 3.3 : 3, completion: regional ? 16.5 : 15, read, cacheRead: read };
+  }
+  if (!isGeminiHydrogen(model)) {
+    return undefined;
+  }
+  const standard = getGeminiHydrogenRates(location);
+  return { ...standard, cacheRead: standard.read };
 }

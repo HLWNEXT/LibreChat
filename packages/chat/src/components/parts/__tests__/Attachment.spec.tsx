@@ -10,22 +10,10 @@ import { createMessagePartsHost } from '../../../__fixtures__/partsHost';
 import { MessagePartsHostProvider } from '../../../react/host';
 import Attachment, { AttachmentGroup } from '../Attachment';
 import { FilesHostProvider } from '../../../react/files';
+import { initEnglish } from '../../../__fixtures__/i18n';
+import { HiddenAttachmentsContext } from '../media';
 
-const TRANSLATIONS: Record<string, string> = {
-  com_ui_download: 'Download',
-  com_ui_n_files: '{{0}} files',
-  com_ui_show_n_files: 'Show {{0}} files',
-  com_ui_hide_n_files: 'Hide {{0}} files',
-};
-
-jest.mock('@librechat/client', () => ({
-  ...jest.requireActual('@librechat/client'),
-  useLocalize: () => (key: string, values?: Record<string, string>) =>
-    Object.entries(values ?? {}).reduce(
-      (text, [name, value]) => text.replace(`{{${name}}}`, value),
-      TRANSLATIONS[key] ?? key,
-    ),
-}));
+beforeAll(initEnglish);
 
 const baseHost: FilesHost = {
   renderEndpointIcon: () => null,
@@ -171,5 +159,116 @@ describe('AttachmentGroup', () => {
 
     expect(screen.queryByRole('button', { name: /files$/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'results.zip' })).toBeInTheDocument();
+  });
+});
+
+describe('AttachmentGroup identity dedup', () => {
+  it('collapses two attachments sharing a file identity into a single, non-folded row', () => {
+    renderRow(
+      <AttachmentGroup
+        attachments={[
+          file({ file_id: 'dup', filename: 'report.pptx' }),
+          file({ file_id: 'dup', filename: 'report.pptx' }),
+        ]}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: /^Show \d+ files$/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'report.pptx' })).toHaveLength(1);
+  });
+
+  it('folds distinct identities only, using the last occurrence for a repeated identity', () => {
+    renderRow(
+      <AttachmentGroup
+        attachments={[
+          file({ file_id: 'dup', filename: 'old-name.zip' }),
+          file({ file_id: 'other', filename: 'notes.zip' }),
+          file({ file_id: 'dup', filename: 'new-name.zip' }),
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show 2 files' }));
+
+    expect(screen.getByRole('button', { name: 'new-name.zip' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'old-name.zip' })).not.toBeInTheDocument();
+  });
+
+  it('keeps id-less files with the same name but different filepaths as two rows', () => {
+    renderRow(
+      <AttachmentGroup
+        attachments={[
+          file({ file_id: undefined, filename: 'output.csv', filepath: '/uploads/a/output.csv' }),
+          file({ file_id: undefined, filename: 'output.csv', filepath: '/uploads/b/output.csv' }),
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Show 2 files' })).toBeInTheDocument();
+  });
+
+  it('collapses id-less files sharing the same filepath into one row', () => {
+    renderRow(
+      <AttachmentGroup
+        attachments={[
+          file({ file_id: undefined, filename: 'output.csv', filepath: '/uploads/a/output.csv' }),
+          file({ file_id: undefined, filename: 'output.csv', filepath: '/uploads/a/output.csv' }),
+        ]}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: /^Show \d+ files$/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('stable tool outputs', () => {
+  it('keeps an unchanged file row out of streaming parent renders', () => {
+    const attachment = file();
+    const classifyAttachment = jest.fn(() => null);
+    const host = { ...baseHost, classifyAttachment };
+    const frame = (files: TAttachment[]) => (
+      <MessagePartsHostProvider host={createMessagePartsHost()}>
+        <FilesHostProvider host={host}>
+          <AttachmentGroup attachments={files} />
+        </FilesHostProvider>
+      </MessagePartsHostProvider>
+    );
+    const { rerender } = render(frame([attachment]));
+    const calls = classifyAttachment.mock.calls.length;
+    rerender(frame([attachment]));
+    expect(classifyAttachment).toHaveBeenCalledTimes(calls);
+    rerender(frame([{ ...attachment, filename: 'updated.zip' }]));
+    expect(screen.getByRole('button', { name: 'updated.zip' })).toBeInTheDocument();
+  });
+
+  it('does not hide a painted image when its attachment metadata is replaced', () => {
+    const attachment = file({ filename: 'chart.png', type: 'image/png', width: 100, height: 100 });
+    const host = createMessagePartsHost({
+      renderImage: ({ imagePath, altText }) => <img src={imagePath} alt={altText} />,
+    });
+    const frame = (value: TAttachment) => (
+      <MessagePartsHostProvider host={host}>
+        <AttachmentGroup attachments={[value]} />
+      </MessagePartsHostProvider>
+    );
+    const { rerender } = render(frame(attachment));
+    const image = screen.getByRole('img', { name: 'chart.png' });
+    expect(image.parentElement).not.toHaveClass('opacity-0');
+    rerender(frame({ ...attachment, bytes: 4000 }));
+    expect(screen.getByRole('img', { name: 'chart.png' })).toBe(image);
+    expect(image.parentElement).not.toHaveClass('opacity-0');
+  });
+
+  it('hides only files already rendered at the stable parent', () => {
+    const first = file();
+    const second = file({ file_id: 'second', filename: 'second.zip' });
+    renderRow(
+      <HiddenAttachmentsContext.Provider value={new Set([first])}>
+        <AttachmentGroup attachments={[first, second]} />
+        <Attachment attachment={first} />
+      </HiddenAttachmentsContext.Provider>,
+    );
+    expect(screen.queryByRole('button', { name: 'results.zip' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'second.zip' })).toBeInTheDocument();
   });
 });

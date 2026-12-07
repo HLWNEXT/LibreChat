@@ -17,6 +17,8 @@ services:
       - net.ipv6.conf.all.disable_ipv6=1
     environment:
       - HOST=0.0.0.0
+      # The API port is published directly. Proxy-only deployments can override this.
+      - TRUST_PROXY=0
       - MEILI_HOST=http://meilisearch:7700
       - LIBRECHAT_TEMP_CREDENTIALS_PATH=/app/data/.env.temp
       - RAG_PORT=${RAG_PORT:-8000}
