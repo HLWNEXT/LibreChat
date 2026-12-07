@@ -80,6 +80,7 @@ mcpServers:
   confluence-search:
     type: streamable-http
     url: "${ATLASSIAN_URL}/v1/mcp?server=confluence"
+    description: "Search and read HLW Confluence pages"
     headers:
       Authorization: "Bearer ${CONFLUENCE_SERVICE_ACCOUNT_TOKEN}"
 
