@@ -6,30 +6,35 @@ mcpServers:
   hr-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/hr"
+    description: "HR policies, benefits, time off and payroll"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
   bim-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/bim"
+    description: "HLW BIM standards and Revit/CAD guides"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
   bim-training-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/bim-training"
+    description: "Pinnacle Series BIM training courses"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
   deltek-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/deltek"
+    description: "Deltek how-tos: time, expenses and projects"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
   rfp-search:
     type: streamable-http
     url: "${MCP_BASE_URL}/mcp/rfp"
+    description: "Past HLW proposals, approaches and fees"
     headers:
       Authorization: "Bearer ${MCP_SECRET_TOKEN}"
 
@@ -37,6 +42,7 @@ mcpServers:
     type: streamable-http
     url: "${KIBANA_URL}api/agent_builder/mcp"
     title: "Elastic MCP"
+    description: "Query HLW data stored in Elasticsearch"
     headers:
       Authorization: "ApiKey ${ELASTIC_AGENT_BUILDER_API_KEY}"
 
@@ -46,7 +52,7 @@ mcpServers:
     type: streamable-http
     url: "https://mcp.bimbeats.com/mcp"
     title: "Bimbeats MCP"
-    description: "How to read our BIMBeats data (Revit, CAD, Bluebeam, ACC, app and machine metrics). Use with Elastic MCP."
+    description: "Bimbeats data guide. Use with Elastic MCP"
     headers:
       Authorization: "Bearer ${BIMBEATS_API_KEY}"
     serverInstructions: |
@@ -67,12 +73,14 @@ mcpServers:
   jira-ticket-submission:
     type: streamable-http
     url: "${ATLASSIAN_URL}/v1/mcp"
+    description: "Create, search and update Jira tickets"
     headers:
       Authorization: "Bearer ${JIRA_SERVICE_ACCOUNT_TOKEN}"
 
   ai-image-engine:
     type: streamable-http
     url: "${COMFYMCP_URL}"
+    description: "Generate and restyle images with AI"
     headers:
       Authorization: "Bearer ${COMFYMCP_SECRET_TOKEN}"
       X-User-Email: "{{LIBRECHAT_USER_EMAIL}}"
@@ -84,6 +92,7 @@ mcpServers:
     type: streamable-http
     url: "${ACC_MCP_URL}"
     title: "Autodesk Forma"
+    description: "Search your Forma projects (read-only)"
     headers:
       X-MCP-Secret: "${ACC_MCP_SECRET}"
     requiresOAuth: true
