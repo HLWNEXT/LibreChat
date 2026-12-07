@@ -41,13 +41,13 @@ mcpServers:
 
   jira-ticket-submission:
     type: streamable-http
-    url: "${ATLASSIAN_URL}/v1/mcp?server=jira"
+    url: "${ATLASSIAN_URL}/v2/mcp?server=jira"
     headers:
       Authorization: "Bearer ${JIRA_SERVICE_ACCOUNT_TOKEN}"
 
   confluence-search:
     type: streamable-http
-    url: "${ATLASSIAN_URL}/v1/mcp?server=confluence"
+    url: "${ATLASSIAN_URL}/v2/mcp?server=confluence"
     headers:
       Authorization: "Bearer ${CONFLUENCE_SERVICE_ACCOUNT_TOKEN}"
 
