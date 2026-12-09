@@ -1,4 +1,4 @@
-import { EModelEndpoint } from 'librechat-data-provider';
+import { AuthKeys, ErrorTypes, EModelEndpoint } from 'librechat-data-provider';
 import type { AppConfig } from '@librechat/data-schemas';
 import type { Response } from 'express';
 import type { TokenomicsDeps } from './pricing';
@@ -9,7 +9,11 @@ jest.mock('~/cache', () => ({
   tokenConfigCache: jest.fn(() => ({ get: (key: string) => mockCacheGet(key) })),
 }));
 
-import { resolveTokenConfigMap, createTokenConfigController } from './tokenConfig';
+import {
+  resolveTokenConfigMap,
+  createTokenConfigController,
+  getGoogleBillingConfig,
+} from './tokenConfig';
 import { createLoadConfigModels } from './config/models';
 import { createModelsService } from './config/service';
 import { SCOPED_TOKEN_CONFIG_KEY_PREFIX } from './keys';
@@ -29,6 +33,40 @@ function appConfigWith(custom: unknown[], contextCost = true): AppConfig {
 
 describe('resolveTokenConfigMap', () => {
   beforeEach(() => mockCacheGet.mockReset().mockResolvedValue(null));
+
+  it.each([false, true])(
+    'keeps Developer and Cloud estimates distinct with googleUsesVertex=%s',
+    async (googleUsesVertex) => {
+      const model = 'gemini-4-hydrogen';
+      const neon = 'gemini-4-neon';
+      const map = await resolveTokenConfigMap(
+        {
+          appConfig: appConfigWith([]),
+          modelsConfig: { google: [model, neon] },
+          userId: 'user-1',
+          googleUsesVertex,
+          googleLocation: 'eu',
+        },
+        deps,
+      );
+      expect(map.google[neon]).toMatchObject({
+        prompt: googleUsesVertex ? 3.3 : 3,
+        completion: googleUsesVertex ? 16.5 : 15,
+        cacheRead: googleUsesVertex ? 0.165 : 0.15,
+      });
+      expect(map.vertexai[neon]).toMatchObject({ prompt: 3.3, completion: 16.5, cacheRead: 0.165 });
+      expect(map.google[model]).toMatchObject({
+        prompt: googleUsesVertex ? 1.65 : 1.5,
+        completion: googleUsesVertex ? 8.25 : 7.5,
+        cacheRead: googleUsesVertex ? 0.0825 : 0.075,
+      });
+      expect(map.vertexai[model]).toMatchObject({
+        prompt: 1.65,
+        completion: 8.25,
+        cacheRead: 0.0825,
+      });
+    },
+  );
 
   it('shows native Google rate overrides without replacing the model context window', async () => {
     const appConfig = appConfigWith([]);
@@ -174,6 +212,89 @@ describe('resolveTokenConfigMap', () => {
     expect(map.MyProxy['custom-model'].prompt).toBeUndefined();
     expect(map.MyProxy['custom-model'].completion).toBeUndefined();
   });
+
+  it('reports zero rates for freeOfCharge custom endpoints while preserving context windows', async () => {
+    const appConfig = appConfigWith([
+      {
+        name: 'LocalOllama',
+        freeOfCharge: true,
+        tokenConfig: { 'local-model': { prompt: 5, completion: 15, context: 65536 } },
+      },
+    ]);
+
+    const map = await resolveTokenConfigMap(
+      {
+        appConfig,
+        modelsConfig: { LocalOllama: ['local-model', 'gpt-4o'] },
+        userId: 'user-1',
+      },
+      deps,
+    );
+
+    expect(map.LocalOllama['local-model']).toEqual({
+      context: 65536,
+      prompt: 0,
+      completion: 0,
+      cacheWrite: 0,
+      cacheRead: 0,
+    });
+    expect(map.LocalOllama['gpt-4o']).toMatchObject({
+      prompt: 0,
+      completion: 0,
+      cacheWrite: 0,
+      cacheRead: 0,
+    });
+    expect(map.LocalOllama['gpt-4o'].context).toBeGreaterThan(100000);
+  });
+
+  it('omits pricing for freeOfCharge endpoints when contextCost is disabled', async () => {
+    const appConfig = appConfigWith([{ name: 'LocalOllama', freeOfCharge: true }], false);
+
+    const map = await resolveTokenConfigMap(
+      {
+        appConfig,
+        modelsConfig: { LocalOllama: ['gpt-4o'] },
+        userId: 'user-1',
+      },
+      deps,
+    );
+
+    expect(map.LocalOllama['gpt-4o'].context).toBeGreaterThan(100000);
+    expect(map.LocalOllama['gpt-4o'].prompt).toBeUndefined();
+    expect(map.LocalOllama['gpt-4o'].completion).toBeUndefined();
+  });
+
+  it('preserves cached context windows without mutating the cache for freeOfCharge endpoints', async () => {
+    const cached = { 'cached-model': { prompt: 3, completion: 9, context: 24000 } };
+    mockCacheGet.mockResolvedValue(cached);
+    const appConfig = appConfigWith([
+      { name: 'FreeProxy', freeOfCharge: true, models: { fetch: true } },
+    ]);
+
+    const map = await resolveTokenConfigMap(
+      {
+        appConfig,
+        modelsConfig: { FreeProxy: ['cached-model', 'unlisted-model'] },
+        userId: 'user-1',
+      },
+      deps,
+    );
+
+    expect(map.FreeProxy['cached-model']).toEqual({
+      context: 24000,
+      prompt: 0,
+      completion: 0,
+      cacheWrite: 0,
+      cacheRead: 0,
+    });
+    expect(map.FreeProxy['unlisted-model']).toEqual({
+      prompt: 0,
+      completion: 0,
+      cacheWrite: 0,
+      cacheRead: 0,
+    });
+    expect(cached['cached-model']).toEqual({ prompt: 3, completion: 9, context: 24000 });
+  });
 });
 
 describe('scoped token config controller', () => {
@@ -187,7 +308,10 @@ describe('scoped token config controller', () => {
     else process.env.ENDPOINTS = originalEndpoints;
   });
 
-  function setup(endpoint?: unknown) {
+  function setup(
+    endpoint?: unknown,
+    googleBillingConfig?: ReturnType<typeof getGoogleBillingConfig>,
+  ) {
     const config = appConfigWith([
       {
         name: 'Selected',
@@ -218,6 +342,7 @@ describe('scoped token config controller', () => {
     const controller = createTokenConfigController({
       ...deps,
       getRequestModelsConfig: service.getRequestModelsConfig,
+      googleBillingConfig,
     });
     const req = {
       user: { id: 'user-1', tenantId: 'tenant-1' },
@@ -237,6 +362,113 @@ describe('scoped token config controller', () => {
       loadAsyncEndpoints,
     };
   }
+
+  it.each([
+    [
+      { [AuthKeys.GOOGLE_SERVICE_KEY]: JSON.stringify({ project_id: 'user-project' }) },
+      3.3,
+      16.5,
+      0.165,
+    ],
+    [{ [AuthKeys.GOOGLE_API_KEY]: 'user-key' }, 3, 15, 0.15],
+    [
+      {
+        [AuthKeys.GOOGLE_API_KEY]: 'user-key',
+        [AuthKeys.GOOGLE_SERVICE_KEY]: { project_id: 'project' },
+      },
+      3,
+      15,
+      0.15,
+    ],
+  ] as const)(
+    'prices the Google catalog for the stored credential mode',
+    async (credentials, prompt, completion, cacheRead) => {
+      const getUserKey = jest.fn().mockResolvedValue(JSON.stringify(credentials));
+      const test = setup(
+        'google',
+        getGoogleBillingConfig({ GOOGLE_KEY: 'user_provided', GOOGLE_LOC: 'eu' }, getUserKey),
+      );
+      test.loadAsyncEndpoints.mockResolvedValue({ google: { userProvide: true } });
+      await test.controller(test.req, test.http);
+      expect(test.res.json).toHaveBeenCalledWith({
+        google: expect.objectContaining({
+          'gemini-4-neon': expect.objectContaining({ prompt, completion, cacheRead }),
+        }),
+      });
+      expect(getUserKey).toHaveBeenCalledWith({
+        userId: 'user-1',
+        name: 'google',
+        activeOnly: true,
+      });
+    },
+  );
+
+  it('keeps Google estimates available before a user supplies a key', async () => {
+    const getUserKey = jest
+      .fn()
+      .mockRejectedValue(new Error(JSON.stringify({ type: ErrorTypes.NO_USER_KEY })));
+    const test = setup(
+      'google',
+      getGoogleBillingConfig({ GOOGLE_KEY: 'user_provided', GOOGLE_LOC: 'us' }, getUserKey),
+    );
+    test.loadAsyncEndpoints.mockResolvedValue({ google: { userProvide: true } });
+    await test.controller(test.req, test.http);
+    expect(test.res.json).toHaveBeenCalledWith({
+      google: expect.objectContaining({ 'gemini-4-neon': expect.objectContaining({ prompt: 3 }) }),
+    });
+  });
+
+  it('skips stored Google credentials for an explicit Vertex estimate', async () => {
+    const getUserKey = jest.fn();
+    const test = setup(
+      'vertexai',
+      getGoogleBillingConfig({ GOOGLE_KEY: 'user_provided', GOOGLE_LOC: 'us' }, getUserKey),
+    );
+    test.loadAsyncEndpoints.mockResolvedValue({ google: { userProvide: true } });
+    await test.controller(test.req, test.http);
+    expect(test.res.json).toHaveBeenCalledWith({
+      vertexai: expect.objectContaining({
+        'gemini-4-neon': expect.objectContaining({ prompt: 3.3 }),
+      }),
+    });
+    expect(getUserKey).not.toHaveBeenCalled();
+  });
+
+  it('discovers native Vertex models through Google while preserving its pricing identity', async () => {
+    const test = setup(
+      'vertexai',
+      getGoogleBillingConfig({ GOOGLE_KEY: 'developer-key', GOOGLE_LOC: 'eu' }),
+    );
+    test.loadAsyncEndpoints.mockResolvedValue({ google: { userProvide: false } });
+    await test.controller(test.req, test.http);
+    expect(test.res.status).not.toHaveBeenCalled();
+    expect(test.res.json).toHaveBeenCalledWith({
+      vertexai: expect.objectContaining({
+        'gemini-4-hydrogen': expect.objectContaining({
+          prompt: 1.65,
+          completion: 8.25,
+          cacheRead: 0.0825,
+        }),
+      }),
+    });
+    expect(test.req.query.endpoint).toBe('vertexai');
+  });
+
+  it('keeps an exact custom Vertex name on its own model catalog and rates', async () => {
+    const test = setup('vertexai');
+    test.req.config?.endpoints?.custom?.push({
+      name: 'vertexai',
+      apiKey: 'custom-key',
+      baseURL: 'https://custom.example/v1',
+      models: { fetch: false, default: ['custom-model'] },
+      tokenConfig: { 'custom-model': { prompt: 3, completion: 6, context: 32000 } },
+    });
+    await test.controller(test.req, test.http);
+    expect(test.res.json).toHaveBeenCalledWith({
+      vertexai: { 'custom-model': { prompt: 3, completion: 6, context: 32000 } },
+    });
+    expect(test.loadAsyncEndpoints).not.toHaveBeenCalled();
+  });
 
   it('discovers only the selected endpoint and skips unrelated token-cache and credential reads', async () => {
     const test = setup('Selected');
@@ -318,3 +550,19 @@ describe('scoped token config controller', () => {
     expect(mockCacheGet.mock.calls[0][0].startsWith(SCOPED_TOKEN_CONFIG_KEY_PREFIX)).toBe(true);
   });
 });
+
+it.each([
+  [undefined, true],
+  ['', true],
+  [' ', true],
+  ['developer-key', false],
+  ['user_provided', false],
+] as const)(
+  'resolves billing identity from injected Google key configuration %s',
+  (GOOGLE_KEY, googleUsesVertex) => {
+    expect(getGoogleBillingConfig({ GOOGLE_KEY, GOOGLE_LOC: 'eu' })).toEqual({
+      googleUsesVertex,
+      googleLocation: 'eu',
+    });
+  },
+);

@@ -43,11 +43,13 @@ export interface IAgent extends Omit<Document, 'model'> {
   authorName?: string;
   hide_sequential_outputs?: boolean;
   end_after_tools?: boolean;
+  text_only?: boolean;
   stateful_code_sessions?: boolean;
   stateful_code_environment?: 'user' | 'agent-user' | 'conversation';
   code_environment_id?: string;
   code_environment_ids?: string[];
   code_workspace_id?: string;
+  code_additional_workspace_ids?: string[];
   repositoryInstructions?: 'prefer' | 'defer' | 'off';
   git_identity?: AgentGitIdentity | null;
   /** Replaces inline instructions with a linked prompt group revision. */
@@ -70,5 +72,9 @@ export interface IAgent extends Omit<Document, 'model'> {
   /** Memory partition: 'agent' isolates memories per (user, agent); default shared pool */
   memory_scope?: MemoryScope;
   memory_enabled?: boolean;
+  /** Internal popularity counter; unselected unless a query asks for it, and never returned. */
+  favoriteCount?: number;
+  /** When the counter last rose; unselected, and never returned. */
+  favoriteRaisedAt?: Date;
   tenantId?: string;
 }
