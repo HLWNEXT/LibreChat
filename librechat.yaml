@@ -2,6 +2,31 @@ version: 1.3.13
 
 fileStrategy: "azure_blob"
 
+# Company categories for prompts and skills (the pickers and filters). Agent categories live in the database
+# and are kept in step with this list by api/seeds/set-company-categories.js. Omit this block to use the
+# built-in list.
+categories:
+  - value: general
+    label: "General"
+  - value: bim
+    label: "BIM & Revit"
+  - value: design
+    label: "Design & Project Delivery"
+  - value: sustainability
+    label: "Sustainability & Research"
+  - value: visuals
+    label: "Image & Visualization"
+  - value: marketing
+    label: "Marketing & Business Development"
+  - value: writing
+    label: "Writing & Meetings"
+  - value: people
+    label: "People & Culture"
+  - value: finance
+    label: "Finance & Operations"
+  - value: it
+    label: "IT & Design Technology"
+
 mcpServers:
   hr-search:
     type: streamable-http

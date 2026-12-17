@@ -5014,6 +5014,18 @@ export const ocrSchema = z.object({
   strategy: z.nativeEnum(OCRStrategy).default(OCRStrategy.MISTRAL_OCR),
 });
 
+/** A category shown in the prompt and skill pickers. `label` is shown as written (or is a translation key starting with `com_`). */
+export const categorySchema = z.object({
+  value: z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9_-]+$/),
+  label: z.string().min(1).max(80),
+});
+
+export type TCategoryConfig = z.infer<typeof categorySchema>;
+
 export const balanceSchema = z
   .object({
     enabled: z.boolean().optional().default(false),
@@ -5629,6 +5641,8 @@ export const configSchema = z.object({
   authorOrderCache: localCacheLimits.optional(),
   projects: chatProjectsConfigSchema,
   ocr: ocrSchema.optional(),
+  /** Company category list for prompts and skills. Omit to keep the built-in list. */
+  categories: z.array(categorySchema).optional(),
   webSearch: webSearchSchema.optional(),
   githubCompare: z
     .object({

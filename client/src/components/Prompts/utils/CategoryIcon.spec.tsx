@@ -18,6 +18,13 @@ const categoryColors = {
   it: 'text-category-icon-5',
   sales: 'text-category-icon-2',
   aftersales: 'text-category-icon-4',
+  bim: 'text-category-icon-1',
+  design: 'text-category-icon-5',
+  sustainability: 'text-category-icon-2',
+  visuals: 'text-category-icon-6',
+  marketing: 'text-category-icon-4',
+  writing: 'text-category-icon-6',
+  people: 'text-category-icon-7',
 };
 
 describe('CategoryIcon', () => {
